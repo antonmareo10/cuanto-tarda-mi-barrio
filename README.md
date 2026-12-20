@@ -1,5 +1,7 @@
 # ¿Cuánto tarda mi barrio?
 
+**Web:** https://cuanto-tarda-mi-barrio.vercel.app · **Vídeo (2 min 25 s):** https://cuanto-tarda-mi-barrio.vercel.app/video/video_demo.mp4
+
 Pon tu calle o tu barrio y mira cuánto se tarda en resolver cada tipo de aviso de los vecinos de Madrid (limpieza, aceras, farolas, arbolado…), comparado con el resto de la ciudad. Hecho con datos abiertos del Ayuntamiento de Madrid.
 
 - **Web** (`web/`): estática, sin servidor, sin dependencias, sin cookies ni rastreadores. Buscador de calles y barrios, ficha por barrio y distrito, mapa de los 131 barrios, ranking, evolución y método.
@@ -8,9 +10,9 @@ Pon tu calle o tu barrio y mira cuánto se tarda en resolver cada tipo de aviso 
 
 ## Vídeo
 
-[![Vídeo de demostración (2 min 25 s, sin sonido)](video/video_demo_poster.png)](video/video_demo.mp4)
+[![Vídeo de demostración (2 min 25 s, sin sonido)](web/video/video_demo_poster.png)](https://cuanto-tarda-mi-barrio.vercel.app/video/video_demo.mp4)
 
-`video/video_demo.mp4`: 2 minutos y 25 segundos, 1920 × 1080, sin locución, con rótulos en pantalla. Enseña el buscador y la ficha de un barrio, el mapa de zonas verdes con los límites de los lotes, la tabla de barrios con su margen de error y el método. Se rehace con `python video/hacer_video.py` (necesita Playwright, Pillow, NumPy y ffmpeg).
+`web/video/video_demo.mp4`: 2 minutos y 25 segundos, 1920 × 1080, sin locución, con rótulos en pantalla. Enseña el buscador y la ficha de un barrio, el mapa de zonas verdes con los límites de los lotes, la tabla de barrios con su margen de error y el método. Se rehace con `python video/hacer_video.py --url cuanto-tarda-mi-barrio.vercel.app` (necesita Playwright, Pillow, NumPy y ffmpeg).
 
 ## Verla en local
 

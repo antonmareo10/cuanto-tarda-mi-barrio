@@ -8,7 +8,7 @@ Qué hace, en orden:
   4. Saca el póster y comprueba duración, tamaño y formato con ffprobe.
 
 Uso:
-    python video/hacer_video.py                      # graba y monta video/video_demo.mp4 y video/video_demo_poster.png
+    python video/hacer_video.py                      # graba y monta web/video/video_demo.mp4 y web/video/video_demo_poster.png
     python video/hacer_video.py --tmp C:/ruta/tmp    # carpeta de trabajo (por defecto, una temporal que se borra)
     python video/hacer_video.py --solo-montaje --tmp C:/ruta/tmp   # rehace el montaje sin volver a grabar
     python video/hacer_video.py --url https://...    # añade la dirección pública al cierre, cuando exista
@@ -657,7 +657,7 @@ def comprueba(salida, poster):
 
 def main():
     ap = argparse.ArgumentParser(description="Vídeo de demostración sin voz de «¿Cuánto tarda mi barrio?»")
-    ap.add_argument("--salida", default=str(RAIZ / "video" / "video_demo.mp4"))
+    ap.add_argument("--salida", default=str(RAIZ / "web" / "video" / "video_demo.mp4"))
     ap.add_argument("--tmp", default=None, help="carpeta de trabajo; si no se da, una temporal que se borra al acabar")
     ap.add_argument("--solo-montaje", action="store_true", help="no vuelve a grabar: usa las capturas de --tmp")
     ap.add_argument("--url", default=None, help="dirección pública de la web, para el cierre")

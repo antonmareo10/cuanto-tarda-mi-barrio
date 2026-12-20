@@ -187,6 +187,9 @@ tr.actual { background: #fff6d8; }
 
 .pie-pagina { background: var(--tinta); color: #e6eaf2; padding: 1.6rem 0; font-size: 0.9rem; }
 .pie-pagina p { margin: 0.2rem 0; }
+.pie-pagina a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+.pie-pagina a:hover { color: var(--acento); }
+.pie-pagina a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
 @media (max-width: 860px) {
   .mapa-rejilla, .dos, .metodo, .graficos { grid-template-columns: 1fr; }

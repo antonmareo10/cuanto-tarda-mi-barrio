@@ -59,7 +59,7 @@ button, input, select { font: inherit; color: inherit; }
 .cifras dd { margin: 0.1rem 0 0; font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw + 0.8rem, 2.3rem); font-weight: 700; }
 
 /* Índice */
-.indice { position: sticky; top: 0; z-index: 20; background: var(--papel); border-bottom: 1px solid var(--linea); }
+.indice { background: var(--papel); border-bottom: 1px solid var(--linea); }
 .indice .ancho { display: flex; gap: 0.2rem; overflow-x: auto; scrollbar-width: none; }
 .indice a { padding: 0.8rem 0.75rem; text-decoration: none; color: var(--tinta); font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
 .indice a:hover { color: var(--azul-fuerte); text-decoration: underline; }

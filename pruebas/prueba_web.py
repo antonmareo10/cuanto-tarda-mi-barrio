@@ -72,6 +72,21 @@ with sync_playwright() as p:
             comprueba(pg.locator(".ficha .chip").count() >= 2, f"{et} faltan los barrios de la calle")
             v1, _ = axe(pg, "ficha con calle", et)
 
+            # Buscador: maneras corrientes de escribir una calle o un barrio
+            for texto, esperado in (("Calle de Alcalá", "Calle de Alcalá"), ("Paseo de la Castellana", "Paseo de la Castellana"),
+                                    ("Avda. de la Albufera", "Avenida de la Albufera"), ("dr esquerdo", "Doctor Esquerdo"),
+                                    ("El Pilar", "Pilar")):
+                q.fill("")
+                q.press_sequentially(texto, delay=10)
+                pg.wait_for_selector("#sugerencias li[role=option]")
+                primera = pg.locator("#sugerencias li[role=option]").first.inner_text()
+                comprueba(esperado in primera, f"{et} buscar «{texto}» da «{primera}»")
+            q.fill("")
+            q.press_sequentially("28005", delay=10)
+            pg.wait_for_selector("#sugerencias li.nada")
+            comprueba("código postal" in pg.locator("#sugerencias").inner_text(), f"{et} mensaje de código postal")
+            pg.keyboard.press("Escape")
+
             # Buscador por barrio con tilde y sin ella
             q.fill("")
             q.press_sequentially("chamberi", delay=25)
@@ -93,9 +108,10 @@ with sync_playwright() as p:
             comprueba(p7 != p30, f"{et} el plazo no cambia la cifra ({p7} / {p30})")
             comprueba("plazo=30" in pg.url, f"{et} la URL no recoge el plazo")
 
-            # Mapa: tipo de aviso con lotes, y clic en un barrio
-            pg.select_option("#sel-grupo", label="Zonas verdes y arbolado")
+            # Mapa: botón del caso más claro (zonas verdes con lotes), y clic en un barrio
+            pg.locator("#ver-hallazgo").click()
             pg.wait_for_selector("#mapa-svg path.lim-l")
+            comprueba(pg.locator("#sel-grupo option:checked").inner_text() == "Zonas verdes y arbolado", f"{et} botón del hallazgo")
             comprueba(pg.locator("#mapa-lotes table tbody tr").count() == 6, f"{et} tabla de lotes del mapa")
             pg.select_option("#sel-medida", "pct")
             pg.select_option("#sel-medida", "dif")

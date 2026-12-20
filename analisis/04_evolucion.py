@@ -50,6 +50,10 @@ def carga(anio: int) -> tuple[pd.DataFrame, dict]:
     m["barrio"] = m.dist * 100 + pd.to_numeric(m.BARRIO_ID, errors="coerce").fillna(0).astype(int)
     info["ultima_resolucion"] = str(m.f_res.max().date())
     m = m[(m.f_rec >= f"{anio}-01-01") & (m.f_rec <= f"{anio}-10-31")]
+    # Mismas subcategorías que en 2026: fuera las que no registran el cierre de forma fiable
+    fuera = set(json.loads((RESULTADOS / "subcategorias_excluidas_ids.json").read_text(encoding="utf-8")))
+    info["avisos_ene_oct_todos"] = int(len(m))
+    m = m[~m.n2.isin(fuera)]
     m["anio"] = anio
     for p in (7, 30):
         m[f"r{p}"] = m.dd.notna() & (m.dd <= p)

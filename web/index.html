@@ -23,9 +23,10 @@
       <div class="buscador-caja">
         <input id="q" type="text" role="combobox" autocomplete="off" spellcheck="false"
                aria-expanded="false" aria-controls="sugerencias" aria-autocomplete="list"
-               placeholder="Por ejemplo: Bravo Murillo, Aluche, Chamberí">
+               placeholder="Por ejemplo: Bravo Murillo, Aluche, Chamberí" aria-describedby="q-ayuda">
         <ul id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
       </div>
+      <p class="oculto" id="q-ayuda">Escribe el nombre de la calle o del barrio y elige una sugerencia de la lista.</p>
       <p class="ejemplos" id="ejemplos">O prueba con
         <button type="button" data-b="1004">Aluche</button>
         <button type="button" data-b="102">Embajadores</button>
@@ -38,8 +39,9 @@
       <div><dt>Avisos recibidos en 2026</dt><dd id="c-n">…</dd></div>
       <div><dt>Resueltos en una semana</dt><dd id="c-p7">…</dd></div>
       <div><dt>Resueltos en 30 días</dt><dd id="c-p30">…</dd></div>
-      <div><dt>Sin resolución registrada</dt><dd id="c-sin">…</dd></div>
+      <div><dt>La mitad se resuelve en</dt><dd id="c-med">…</dd></div>
     </dl>
+    <p class="cifras-nota" id="c-nota"></p>
   </div>
 </header>
 
@@ -54,6 +56,17 @@
 </nav>
 
 <main id="contenido">
+
+<section id="sirve" class="seccion sirve" aria-labelledby="h-sirve">
+  <div class="ancho">
+    <h2 id="h-sirve" class="oculto">Para qué sirve</h2>
+    <div class="sirve-rejilla">
+      <p><strong>Si eres vecino:</strong> antes de dar un aviso, mira cuánto suele tardar ese tipo en tu barrio; y si el tuyo lleva más de lo normal, tendrás un dato con el que reclamar. Los avisos se dan en <a href="https://avisos.madrid.es/">avisos.madrid.es</a>, en la aplicación Avisos Madrid o en el 010.</p>
+      <p><strong>Si trabajas en una junta de distrito o en una asociación vecinal:</strong> compara tu barrio con los de al lado, tipo de aviso por tipo de aviso, descontando que no en todos los barrios se avisa de lo mismo.</p>
+      <p><strong>Si publicas los datos:</strong> con un identificador de aviso común a los ficheros de recibidos y tramitados, y el motivo del cierre (arreglado o cancelado), todo esto se podría calcular sin estimaciones. Está explicado en «Cómo está hecho».</p>
+    </div>
+  </div>
+</section>
 
 <section id="barrio" class="seccion" aria-labelledby="h-barrio">
   <div class="ancho">
@@ -74,7 +87,7 @@
 <section id="mapa" class="seccion alt" aria-labelledby="h-mapa">
   <div class="ancho">
     <h2 id="h-mapa">El mapa de los 131 barrios</h2>
-    <p class="nota-sec">El color compara cada barrio con lo que cabría esperar por el tipo de avisos que recibe. Azul: se resuelve más de lo esperado. Naranja: menos.</p>
+    <p class="nota-sec">El color compara cada barrio con lo normal en Madrid para el tipo de avisos que recibe. Azul: se resuelve más de lo normal. Naranja: menos. <button type="button" id="ver-hallazgo" class="boton-sec enlinea">Ver el caso más claro: zonas verdes y los lotes de su contrato</button></p>
     <div class="controles">
       <div class="campo">
         <label for="sel-grupo">Tipo de aviso</label>
@@ -83,7 +96,7 @@
       <div class="campo">
         <label for="sel-medida">Qué se pinta</label>
         <select id="sel-medida">
-          <option value="dif">Diferencia con lo esperado</option>
+          <option value="dif">Diferencia con lo normal</option>
           <option value="pct">Porcentaje resuelto en el plazo</option>
         </select>
       </div>
@@ -117,7 +130,7 @@
       <div class="campo">
         <label for="sel-orden">Ordenar por</label>
         <select id="sel-orden">
-          <option value="dif">Diferencia con lo esperado</option>
+          <option value="dif">Diferencia con lo normal</option>
           <option value="pct">Porcentaje resuelto</option>
           <option value="n">Número de avisos</option>
           <option value="nombre">Nombre</option>
@@ -132,7 +145,7 @@
           <th scope="col">Barrio</th>
           <th scope="col" class="num col-n">Avisos</th>
           <th scope="col" class="num">Resueltos</th>
-          <th scope="col" class="num col-esp">Esperado</th>
+          <th scope="col" class="num col-esp">Lo normal</th>
           <th scope="col">Diferencia</th>
         </tr></thead>
         <tbody></tbody>
@@ -147,13 +160,13 @@
     <h2 id="h-porque">¿De qué depende que se tarde más o menos?</h2>
     <div class="dos">
       <article class="bloque">
-        <h3>No depende de la renta del barrio</h3>
+        <h3>No se ordena por la renta del barrio</h3>
         <p id="renta-texto"></p>
         <div id="renta-grafico"></div>
       </article>
       <article class="bloque">
-        <h3>Depende del servicio… y del lote del contrato</h3>
-        <p>Cada servicio lo presta una empresa distinta en cada grupo de distritos (un «lote» del contrato municipal). Los distritos de un mismo lote se parecen mucho entre sí, y las diferencias aparecen justo al cruzar el límite del lote.</p>
+        <h3>En tres servicios, cambia al cruzar el límite de un lote</h3>
+        <p>Cada servicio municipal se contrata por «lotes» de varios distritos. En zonas verdes, mobiliario urbano y calzadas y aceras, dos barrios vecinos se parecen mucho más si están en el mismo lote que si los separa el límite de un lote. En limpieza la señal es débil; en recogida de residuos y alumbrado no existe.</p>
         <div class="campo">
           <label for="sel-contrato">Servicio</label>
           <select id="sel-contrato"></select>
@@ -161,7 +174,7 @@
         <div id="lotes-tabla"></div>
       </article>
     </div>
-    <p class="aviso" id="aviso-lotes"><strong>Ojo con la lectura.</strong> Que las cifras sigan los lotes no prueba que la causa sea la empresa: en cada lote cambian también el equipo municipal que inspecciona, la forma de anotar el cierre de los avisos y el estado de las calles, los árboles o el mobiliario. Además, el lote más rápido y el más lento cambian de un año a otro.</p>
+    <p class="aviso" id="aviso-lotes"><strong>Ojo con la lectura.</strong> Esta web no evalúa a ninguna empresa ni a ningún servicio municipal. Un lote es también una zona de la ciudad: con 21 distritos no se puede separar del todo el efecto del lote del de la zona. Y en cada lote cambian a la vez la organización del servicio, quién inspecciona, cómo se anota el cierre de los avisos y el estado de las calles, los árboles o el mobiliario. Además, el lote que va por delante y el que va por detrás cambian de un año a otro con el mismo contrato. Lo que los datos sí dicen es dónde mirar.</p>
   </div>
 </section>
 
@@ -175,16 +188,17 @@
           <li id="m-universo"></li>
           <li><strong>Resueltos en 7 o en 30 días:</strong> de cada 100 avisos recibidos, cuántos tienen resolución registrada en ese plazo. Solo entran los avisos que ya han tenido ese tiempo para resolverse.</li>
           <li><strong>La mitad se resuelve en…:</strong> días que pasan hasta que la mitad de los avisos tiene resolución. Los que siguen sin resolución también cuentan (método de Kaplan-Meier); si no se llega a la mitad, se dice.</li>
-          <li><strong>Esperado y diferencia:</strong> no es lo mismo una farola que una acera. Para cada barrio se calcula el porcentaje que tendría si cada uno de sus avisos se resolviera al ritmo de toda Madrid para ese mismo tipo (<span id="m-subs">81</span> subtipos). La diferencia, en puntos, es lo que el barrio va por delante o por detrás. La raya fina es el margen de error del 95 %.</li>
+          <li><strong>Lo normal y la diferencia:</strong> no es lo mismo una farola que una acera. Para cada barrio se calcula el porcentaje que tendría si cada uno de sus avisos se resolviera al ritmo de toda Madrid para ese mismo tipo (<span id="m-subs">81</span> subtipos). La diferencia, en puntos, es lo que el barrio va por delante o por detrás. La raya fina es el margen de error del 95 % del cálculo. Como un mismo barrio se mueve además unos <span id="m-umbral">4</span> puntos de un semestre a otro, solo se etiqueta como «más rápido» o «más lento» al que supera esa cifra.</li>
+          <li id="m-fuera"></li>
         </ul>
       </div>
       <div>
         <h3>Lo que estos datos no dicen</h3>
         <ul>
           <li><strong>«Resuelto» no siempre es «arreglado».</strong> Según la documentación del conjunto de datos, un aviso también se cierra si se cancela por no proceder o si se traslada a otro organismo.</li>
-          <li><strong>«Sin resolución registrada» no siempre es «sin atender».</strong> En algunos tipos (ratas y cucarachas, tapas de registro, peticiones de elementos nuevos) casi nunca consta el cierre, quizá porque se gestionan en otro sistema. Van marcados.</li>
-          <li>Los avisos no llevan identificador: se enlazan los ficheros de recibidos y tramitados por fecha, hora, categoría y dirección. En 2026 casan todos los tramitados.</li>
-          <li>La calle del buscador sale de los propios avisos; las cifras de una calle solo se dan con 50 avisos o más.</li>
+<li><strong>«Sin resolución registrada» no siempre es «sin atender».</strong> En algunos tipos casi nunca consta el cierre, y no sabemos por qué: puede que el cierre no vuelva a este fichero. Por eso esos tipos no se comparan. En calzadas y aceras consta en menos de la mitad de los avisos a los 90 días: va marcado y hay que leerlo con cuidado.</li>
+          <li>Los avisos no llevan identificador: se enlazan los ficheros de recibidos y tramitados por fecha, hora, categoría y dirección. En 2026 casan todos los tramitados, y coinciden además en categoría, distrito y barrio.</li>
+          <li>La calle del buscador sale de los propios avisos, con el nombre del Callejero oficial; las cifras de una calle solo se dan con 50 avisos o más.</li>
           <li>Comparar barrios no es juzgar a nadie: es saber qué esperar y dónde mirar.</li>
         </ul>
       </div>
@@ -195,6 +209,7 @@
           <li><a href="https://datos.madrid.es/dataset/300496-0-barrios-madrid">Barrios municipales de Madrid</a> y <a href="https://datos.madrid.es/dataset/900012-0-limites-administrativos-mapas">Límites administrativos</a></li>
           <li><a href="https://datos.madrid.es/dataset/300557-0-poblacion-distrito-barrio">Población por distrito y barrio</a></li>
           <li><a href="https://datos.madrid.es/dataset/300087-0-indicadores-distritos">Panel de indicadores de distritos y barrios</a> (renta)</li>
+          <li><a href="https://datos.madrid.es/dataset/213605-0-callejero-oficial-madrid">Callejero oficial del Ayuntamiento de Madrid</a> (nombres de las vías)</li>
           <li id="m-corte"></li>
         </ul>
         <p class="licencia">Origen de los datos: Ayuntamiento de Madrid, Portal de Datos Abiertos (datos.madrid.es), licencia CC BY 4.0. Los lotes de los contratos salen de notas y acuerdos municipales, de la Plataforma de Contratación del Sector Público y de la Oficina Nacional de Evaluación, enlazados en cada tabla. Esta web no es un servicio oficial del Ayuntamiento.</p>

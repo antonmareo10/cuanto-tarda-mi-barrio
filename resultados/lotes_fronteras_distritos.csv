@@ -1,0 +1,6 @@
+servicio,pares_distritos_mismo_lote,pares_distritos_distinto_lote,dif_mismo_lote_pp,dif_distinto_lote_pp,p_permutacion
+limpieza,19,26,6.5,10.1,0.0467
+zonas_verdes,19,26,7.8,21.5,0.0
+mobiliario,11,15,9.5,33.8,0.0
+pavimentos,19,26,6.2,10.7,0.0115
+recogida,30,15,4.8,4.4,0.5833

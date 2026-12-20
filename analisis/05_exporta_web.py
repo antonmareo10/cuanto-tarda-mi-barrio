@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from comun import RAIZ, RESULTADOS, TRABAJO, WEB_DATOS, clave
+from comun import CRUDOS, RAIZ, RESULTADOS, TRABAJO, WEB_DATOS, clave
 
 MIN_GRUPO = 30    # avisos mínimos para dar cifras de una categoría en un barrio
 MIN_CALLE = 50    # avisos mínimos para dar cifras de una calle
@@ -25,6 +25,7 @@ def r1(x, d=1):
 
 def main() -> None:
     m = pd.read_parquet(TRABAJO / "avisos_2026.parquet")
+    m = m[m.comparable].copy()
     for p in (7, 30):
         m[f"r{p}"] = m.evento & (m.dias <= p)
     R = json.loads((RESULTADOS / "resumen.json").read_text(encoding="utf-8"))
@@ -60,8 +61,9 @@ def main() -> None:
     bgg.to_csv(RESULTADOS / "barrio_grupo_ajustado.csv", index=False, float_format="%.3f")
     dgg.to_csv(RESULTADOS / "distrito_grupo_ajustado.csv", index=False, float_format="%.3f")
 
+    orden = [g for g in ORDEN_GRUPOS if g in cg.index]
     grupos = []
-    for i, g in enumerate(ORDEN_GRUPOS):
+    for i, g in enumerate(orden):
         x = cg.loc[g]
         subs = cs[(cs.grupo == g) & (cs.n >= 1000)].sort_values("n", ascending=False)
         grupos.append({
@@ -71,7 +73,17 @@ def main() -> None:
             "subs": [{"nombre": s["sub"].replace("Petición: ", ""), "n": int(s.n), "p7": r1(s.p7), "p30": r1(s.p30),
                       "mediana": r1(s.mediana)} for _, s in subs.iterrows()],
         })
-    gid = {g: i for i, g in enumerate(ORDEN_GRUPOS)}
+    gid = {g: i for i, g in enumerate(orden)}
+    est = json.loads((RESULTADOS / "estabilidad_semestres.json").read_text(encoding="utf-8"))
+    umbral = est["desv_tipica_de_la_diferencia_pp"]
+    claros = {}
+    for p in (7, 30):
+        c = ((barrios[f"dif{p}_inf"] > 0) | (barrios[f"dif{p}_sup"] < 0)) & (barrios[f"dif{p}"].abs() >= umbral)
+        claros[f"plazo{p}"] = {"barrios": int(len(barrios)), "con_diferencia_clara": int(c.sum()),
+                               "por_encima": int((c & (barrios[f"dif{p}"] > 0)).sum()),
+                               "por_debajo": int((c & (barrios[f"dif{p}"] < 0)).sum())}
+    claros["umbral_pp"] = umbral
+    (RESULTADOS / "barrios_diferencia_clara.json").write_text(json.dumps(claros, indent=2), encoding="utf-8")
 
     anios = sorted(ev.anio.unique().tolist())
 
@@ -108,6 +120,7 @@ def main() -> None:
     lotes_def = json.loads((RAIZ / "analisis" / "lotes_contratos.json").read_text(encoding="utf-8"))["contratos"]
     lt = pd.read_csv(RESULTADOS / "lotes.csv", dtype={"lote": str})
     fr = pd.read_csv(RESULTADOS / "lotes_fronteras.csv")
+    frd = pd.read_csv(RESULTADOS / "lotes_fronteras_distritos.csv").set_index("servicio")
     evl = pd.read_csv(RESULTADOS / "evolucion_distritos_servicio.csv", dtype={"lote": str})
     lotes = []
     for cid, c in lotes_def.items():
@@ -118,7 +131,7 @@ def main() -> None:
             "id": cid, "nombre": c["nombre"], "vigencia": c["vigencia"], "fuente": c["fuente"], "grupos": c["grupos"],
             "eta2": R["lotes"][cid]["plazo30"]["eta2"], "p": R["lotes"][cid]["plazo30"]["p_permutacion"],
             "avisos": R["lotes"][cid]["avisos"],
-            "lotes": [{"lote": r.lote, "empresa": r.empresa, "distritos": c["lotes"][r.lote]["distritos"], "n": int(r.n),
+            "lotes": [{"lote": r.lote, "distritos": c["lotes"][r.lote]["distritos"], "n": int(r.n),
                        "pct": r1(r.pct), "esp": r1(r.esperado), "dif": r1(r.dif)} for _, r in x.iterrows()],
             "distritos": {str(int(r.dist)): [r.lote, r1(r.dif), int(r.n)] for _, r in dd.iterrows()},
         }
@@ -128,24 +141,36 @@ def main() -> None:
                                  "mismo_distrito": float(f.dif_media_pp["mismo distrito"]),
                                  "pares_mismo": int(f.n_pares["distinto distrito, mismo lote"]),
                                  "pares_distinto": int(f.n_pares["distinto lote"])}
+        if cid in frd.index:
+            z = frd.loc[cid]
+            item["fd"] = {"mismo": float(z.dif_mismo_lote_pp), "distinto": float(z.dif_distinto_lote_pp),
+                          "p": float(z.p_permutacion), "pares_mismo": int(z.pares_distritos_mismo_lote),
+                          "pares_distinto": int(z.pares_distritos_distinto_lote)}
         e = evl[evl.servicio == cid]
         if len(e):
             item["anios"] = {str(int(d)): [r1(v, 0) for v in g.sort_values("anio").dif30] for d, g in e.groupby("dist")}
         lotes.append(item)
 
     rq = pd.read_csv(RESULTADOS / "renta_cuartiles.csv")
+    tod = pd.read_csv(RESULTADOS / "ciudad_todos_los_avisos.csv", index_col=0).valor
+    exc = pd.read_csv(RESULTADOS / "subcategorias_excluidas.csv")
     ciudad = {
         "meta": {
             "anio": 2026, "primera_recepcion": enlace["primera_recepcion"][:10], "corte": enlace["corte"][:10],
             "avisos": enlace["avisos_en_analisis"], "con_resolucion": enlace["con_resolucion"],
             "sin_resolucion": enlace["sin_resolucion_registrada"], "pct_resuelto": enlace["pct_con_resolucion"],
             "fecha_poblacion": refmeta["fecha_poblacion"], "anio_renta": refmeta["anio_renta"],
-            "n_subs": int(m["sub"].nunique()), "min_grupo": MIN_GRUPO, "min_calle": MIN_CALLE, "anios": anios,
+            "n_subs": int(m["sub"].nunique()), "comparables": enlace["avisos_comparables"],
+            "fuera": enlace["avisos_fuera_de_comparacion"], "n_subs_fuera": enlace["subcategorias_fuera_de_comparacion"],
+            "umbral": umbral, "min_grupo": MIN_GRUPO, "min_calle": MIN_CALLE, "anios": anios,
         },
         "ciudad": {"n": int(R["ciudad"]["n"]), "p7": r1(R["ciudad"]["p7"]), "p30": r1(R["ciudad"]["p30"]),
                    "p90": r1(R["ciudad"]["p90"]), "mediana": r1(R["ciudad"]["mediana"]),
                    "m": [r1(v) for v in cm.sort_values("mes").p7],
                    "a": [[r1(v) for v in ev.sort_values("anio").p30], [0 for _ in anios]]},
+        "todos": {"p7": r1(tod.p7), "p30": r1(tod.p30), "p90": r1(tod.p90), "mediana": r1(tod.mediana)},
+        "excluidas": [{"nombre": r["sub"].replace("Petición: ", "Petición de "), "n": int(r.n), "pct": r1(r.pct)}
+                      for _, r in exc[exc.n >= 1000].iterrows()],
         "grupos": grupos,
         "lotes": lotes,
         "renta": {"cuartiles": [{"q": r.cuartil, "renta": r1(r.renta_media, 0), "p7": r1(r.p7), "dif7": r1(r.dif7),
@@ -159,6 +184,21 @@ def main() -> None:
     v = m[m.via.str.len() > 2].copy()
     v["k"] = v.via.map(clave)
     nom = v.groupby("k").via.agg(lambda s: s.value_counts().index[0])
+    # Nombre oficial (clase de vía, partícula y tildes) del Callejero oficial, cuando el nombre no es ambiguo
+    of = pd.read_csv(CRUDOS / "viales.csv", sep=";", encoding="latin-1", dtype=str).fillna("")
+    of["k"] = (of.VIA_CLASE + " " + of.VIA_NOMBRE).map(clave)
+    unico = of.groupby("k").filter(lambda t: len(t) == 1).set_index("k")
+    MINUS = {"de", "del", "la", "las", "los", "el", "y", "a", "al", "en"}
+
+    def tit(t):
+        ps = t.lower().split()
+        return " ".join(w if (i > 0 and w in MINUS) else w[:1].upper() + w[1:] for i, w in enumerate(ps))
+
+    def oficial(k):
+        if k in unico.index:
+            u = unico.loc[k]
+            return " ".join(x for x in (u.VIA_CLASE.capitalize(), u.VIA_PAR.lower(), tit(u.VIA_NOMBRE_ACENTOS)) if x)
+        return tit(nom[k])
     cb = v.groupby(["k", "barrio"]).size().rename("n").reset_index()
     tot = v.groupby("k").agg(n=("r7", "size"))
     a7 = v[v.seguimiento >= 7].groupby("k").r7.agg(["size", "mean"])
@@ -170,7 +210,7 @@ def main() -> None:
             continue
         bs = g.sort_values("n", ascending=False)
         bs = bs[bs.n >= max(2, 0.05 * n)].head(5)
-        item = [nom[k], [[int(b), int(c)] for b, c in zip(bs.barrio, bs.n)], n]
+        item = [oficial(k), [[int(b), int(c)] for b, c in zip(bs.barrio, bs.n)], n]
         if n >= MIN_CALLE and k in a30.index and a30["size"][k] >= MIN_CALLE:
             item += [r1(100 * a7["mean"][k], 0), r1(100 * a30["mean"][k], 0)]
         calles.append(item)
@@ -185,7 +225,9 @@ def main() -> None:
     escribe("barrios.json", {"barrios": fb, "distritos": fd})
     escribe("calles.json", calles)
     (RESULTADOS / "calles_resumen.json").write_text(json.dumps(
-        {"vias_en_buscador": len(calles), "vias_con_cifras": sum(1 for c in calles if len(c) > 3)}, indent=2), encoding="utf-8")
+        {"vias_en_buscador": len(calles), "vias_con_cifras": sum(1 for c in calles if len(c) > 3),
+         "vias_con_nombre_oficial_completo": int(sum(1 for k in set(cb.k) if k in unico.index)),
+         "vias_en_callejero_oficial": int(len(of))}, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -105,6 +105,17 @@ def main() -> None:
     for p in PLAZOS:
         m[f"r{p}"] = m.evento & (m.dias <= p)
 
+    # Todos los avisos (para describir la ciudad) y solo los comparables (para todo lo demás)
+    todos = m
+    resumen(todos).to_frame("valor").to_csv(RESULTADOS / "ciudad_todos_los_avisos.csv", float_format="%.3f")
+    todos.groupby("grupo").apply(resumen, include_groups=False).reset_index().to_csv(
+        RESULTADOS / "ciudad_grupos_todos_los_avisos.csv", index=False, float_format="%.3f")
+    todos.groupby(["grupo", "sub", "comparable"]).apply(resumen, include_groups=False).reset_index().to_csv(
+        RESULTADOS / "ciudad_subcategorias_todos_los_avisos.csv", index=False, float_format="%.3f")
+    ing_todos = todos[todos.evento].groupby("grupo").dias.median().rename("mediana_solo_resueltos")
+    ing_todos.to_csv(RESULTADOS / "ciudad_mediana_solo_resueltos_todos.csv", float_format="%.3f")
+    m = m[m.comparable].copy()
+
     # ---- Ciudad -------------------------------------------------------------
     ciudad = resumen(m)
     g = m.groupby("grupo").apply(resumen, include_groups=False).reset_index()

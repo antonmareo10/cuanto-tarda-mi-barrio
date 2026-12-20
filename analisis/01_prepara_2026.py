@@ -61,6 +61,26 @@ def main() -> None:
     m["dist"] = m.DISTRITO_ID.astype(float).astype(int)
     m["barrio"] = m.dist * 100 + m.BARRIO_ID.astype(float).astype(int)
     m["mes"] = m.recibido.dt.month
+
+    # Subcategorías cuyo cierre no se registra de forma fiable: quedan fuera de las comparaciones.
+    #  A) menos del 25 % de sus avisos tiene resolución registrada en toda la ciudad, o
+    #  B) en tres o más distritos con 50 avisos o más, menos del 1 % tiene resolución
+    #     (el cierre no se anota allí), aunque en el resto sí.
+    por_sub = m.groupby("sub").evento.agg(n="size", pct="mean")
+    celdas = m.groupby(["sub", "dist"]).evento.agg(n="size", pct="mean").reset_index()
+    vacias = celdas[(celdas.n >= 50) & (celdas.pct < 0.01)].groupby("sub").dist.agg(lambda x: sorted(x))
+    por_sub["distritos_sin_cierre"] = vacias.reindex(por_sub.index)
+    por_sub["motivo"] = ""
+    por_sub.loc[por_sub.pct < 0.25, "motivo"] = "A: menos del 25 % con resolución registrada"
+    regla_b = por_sub.distritos_sin_cierre.map(lambda x: isinstance(x, list) and len(x) >= 3) & (por_sub.pct >= 0.25)
+    por_sub.loc[regla_b, "motivo"] = "B: sin cierre registrado en tres o más distritos"
+    excl = por_sub[por_sub.motivo != ""].copy()
+    excl["pct"] = (100 * excl.pct).round(1)
+    excl["distritos_sin_cierre"] = excl.distritos_sin_cierre.map(lambda x: " ".join(map(str, x)) if isinstance(x, list) else "")
+    excl.sort_values("n", ascending=False).reset_index().to_csv(RESULTADOS / "subcategorias_excluidas.csv", index=False)
+    m["comparable"] = ~m["sub"].isin(excl.index)
+    (RESULTADOS / "subcategorias_excluidas_ids.json").write_text(
+        json.dumps(sorted(int(x) for x in m.loc[~m.comparable, "n2"].unique())), encoding="utf-8")
     canal = m.CANAL_DE_ENTRADA.fillna("")
     m["canal"] = np.select(
         [canal.eq("010"), canal.str.contains("Móvil"), canal.str.contains("Web")],
@@ -78,7 +98,7 @@ def main() -> None:
     m["via"] = via
 
     cols = ["recibido", "resuelto", "evento", "dias", "seguimiento", "n1", "n2", "grupo", "sub",
-            "dist", "barrio", "mes", "canal", "lon", "lat", "via", "TIPO_INCIDENCIA", "CODIGO_POSTAL"]
+            "dist", "barrio", "mes", "canal", "comparable", "lon", "lat", "via", "TIPO_INCIDENCIA", "CODIGO_POSTAL"]
     m[cols].to_parquet(TRABAJO / "avisos_2026.parquet", index=False)
 
     info = {
@@ -95,6 +115,11 @@ def main() -> None:
         "con_resolucion": int(m.evento.sum()),
         "sin_resolucion_registrada": int((~m.evento).sum()),
         "pct_con_resolucion": round(100 * float(m.evento.mean()), 2),
+        "avisos_comparables": int(m.comparable.sum()),
+        "avisos_fuera_de_comparacion": int((~m.comparable).sum()),
+        "subcategorias_fuera_de_comparacion": int(m.loc[~m.comparable, "sub"].nunique()),
+        "subcategorias_comparables": int(m.loc[m.comparable, "sub"].nunique()),
+        "pct_con_resolucion_comparables": round(100 * float(m.loc[m.comparable, "evento"].mean()), 2),
         "primera_recepcion": str(m.recibido.min()),
         "ultima_recepcion": str(m.recibido.max()),
         "corte": str(corte),

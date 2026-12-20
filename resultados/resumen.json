@@ -1,74 +1,74 @@
 {
   "ciudad": {
-    "n": 728999.0,
-    "pct_resuelto": 77.241,
-    "n7": 715577.0,
-    "p7": 53.548,
-    "n30": 670676.0,
-    "p30": 71.202,
-    "n90": 539742.0,
-    "p90": 76.523,
-    "mediana": 5.53,
-    "q25": 0.993,
-    "q75": 50.751
+    "n": 639520.0,
+    "pct_resuelto": 83.395,
+    "n7": 627416.0,
+    "p7": 59.441,
+    "n30": 587199.0,
+    "p30": 77.819,
+    "n90": 471720.0,
+    "p90": 82.862,
+    "mediana": 3.786,
+    "q25": 0.832,
+    "q75": 21.975
   },
   "barrios": {
     "n": 131,
-    "p7_min": 35.2,
-    "p7_max": 66.7,
-    "dif7_min": -14.6,
-    "dif7_max": 6.0,
-    "dif7_desv_tipica_ponderada": 4.99,
-    "con_diferencia_clara_7": 101,
-    "correlacion_bruto_ajustado_7": 0.72,
+    "p7_min": 36.7,
+    "p7_max": 74.6,
+    "dif7_min": -15.3,
+    "dif7_max": 7.9,
+    "dif7_desv_tipica_ponderada": 5.81,
+    "con_diferencia_clara_7": 102,
+    "correlacion_bruto_ajustado_7": 0.778,
     "correlacion_ajustado_modelo_7": 0.999,
     "correlacion_ajustado_modelo_30": 0.999,
-    "var_p7_bruto": 38.33,
-    "var_dif7": 22.86
+    "var_p7_bruto": 56.04,
+    "var_dif7": 31.63
   },
   "distritos": {
-    "p7_min": 42.5,
-    "p7_max": 61.7,
-    "dif7_min": -12.6,
-    "dif7_max": 3.9
+    "p7_min": 44.3,
+    "p7_max": 71.1,
+    "dif7_min": -13.4,
+    "dif7_max": 5.7
   },
   "renta": {
     "spearman_bruto_7": {
-      "rho": -0.094,
-      "p": 0.2881
+      "rho": -0.231,
+      "p": 0.008047
     },
     "spearman_ajustado_7": {
-      "rho": 0.015,
-      "p": 0.862
+      "rho": 0.043,
+      "p": 0.6247
     },
     "spearman_bruto_30": {
-      "rho": 0.189,
-      "p": 0.03039
+      "rho": 0.011,
+      "p": 0.8977
     },
     "spearman_ajustado_30": {
-      "rho": -0.086,
-      "p": 0.3307
+      "rho": 0.003,
+      "p": 0.9684
     },
     "spearman_avisos_por_1000": {
-      "rho": 0.286,
-      "p": 0.0009465
+      "rho": 0.376,
+      "p": 9.504e-06
     },
     "barrios": 131
   },
   "lotes": {
     "limpieza": {
       "nombre": "Limpieza de los espacios públicos (6 lotes)",
-      "avisos": 161947,
+      "avisos": 161726,
       "distritos": 21,
       "lotes": 6,
       "plazo7": {
-        "eta2": 0.664,
-        "p_permutacion": 0.0122,
+        "eta2": 0.665,
+        "p_permutacion": 0.012,
         "eta2_esperado_azar": 0.29,
         "rango_distritos_pp": 26.3
       },
       "plazo30": {
-        "eta2": 0.726,
+        "eta2": 0.727,
         "p_permutacion": 0.0026,
         "eta2_esperado_azar": 0.256,
         "rango_distritos_pp": 37.4
@@ -94,38 +94,38 @@
     },
     "recogida": {
       "nombre": "Recogida y transporte de residuos (3 lotes)",
-      "avisos": 313013,
+      "avisos": 279915,
       "distritos": 21,
       "lotes": 3,
       "plazo7": {
-        "eta2": 0.05,
-        "p_permutacion": 0.754,
-        "eta2_esperado_azar": 0.126,
-        "rango_distritos_pp": 27.7
+        "eta2": 0.123,
+        "p_permutacion": 0.4042,
+        "eta2_esperado_azar": 0.129,
+        "rango_distritos_pp": 28.5
       },
       "plazo30": {
-        "eta2": 0.628,
-        "p_permutacion": 0.0002,
-        "eta2_esperado_azar": 0.109,
-        "rango_distritos_pp": 17.9
+        "eta2": 0.077,
+        "p_permutacion": 0.5552,
+        "eta2_esperado_azar": 0.116,
+        "rango_distritos_pp": 16.8
       }
     },
     "pavimentos": {
       "nombre": "Conservación de pavimentos de las vías públicas (6 lotes)",
-      "avisos": 65912,
+      "avisos": 49327,
       "distritos": 21,
       "lotes": 6,
       "plazo7": {
-        "eta2": 0.907,
+        "eta2": 0.909,
         "p_permutacion": 0.0,
-        "eta2_esperado_azar": 0.298,
-        "rango_distritos_pp": 9.7
+        "eta2_esperado_azar": 0.295,
+        "rango_distritos_pp": 12.3
       },
       "plazo30": {
-        "eta2": 0.916,
+        "eta2": 0.911,
         "p_permutacion": 0.0,
-        "eta2_esperado_azar": 0.262,
-        "rango_distritos_pp": 26.6
+        "eta2_esperado_azar": 0.261,
+        "rango_distritos_pp": 36.0
       }
     },
     "alumbrado": {
@@ -148,20 +148,20 @@
     },
     "mobiliario": {
       "nombre": "Mobiliario urbano (6 lotes)",
-      "avisos": 10970,
+      "avisos": 8651,
       "distritos": 21,
       "lotes": 6,
       "plazo7": {
-        "eta2": 0.958,
+        "eta2": 0.962,
         "p_permutacion": 0.0,
-        "eta2_esperado_azar": 0.288,
-        "rango_distritos_pp": 60.3
+        "eta2_esperado_azar": 0.295,
+        "rango_distritos_pp": 64.0
       },
       "plazo30": {
-        "eta2": 0.979,
+        "eta2": 0.981,
         "p_permutacion": 0.0,
-        "eta2_esperado_azar": 0.271,
-        "rango_distritos_pp": 49.2
+        "eta2_esperado_azar": 0.28,
+        "rango_distritos_pp": 51.9
       }
     }
   }

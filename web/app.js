@@ -20,6 +20,14 @@
   function clave(s) {
     return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/-/g, " ").replace(/\s+/g, " ").trim();
   }
+  var VACIAS = { calle: 1, c: 1, cl: 1, "c/": 1, avenida: 1, avda: 1, av: 1, avd: 1, paseo: 1, plaza: 1, pza: 1, pz: 1, plazuela: 1, glorieta: 1, gta: 1, ronda: 1, camino: 1, carretera: 1, ctra: 1, travesia: 1, pasaje: 1, costanilla: 1, cuesta: 1, callejon: 1, de: 1, del: 1, la: 1, las: 1, los: 1, el: 1 };
+  var ABREV = { dr: "doctor", dra: "doctora", sta: "santa", sto: "santo", gral: "general", ntra: "nuestra", sra: "senora", pte: "puente", fco: "francisco", ma: "maria" };
+  /* clave para buscar: sin tildes, sin puntos, sin clase de vía ni «de», «del», «la»… al principio */
+  function claveBusca(s) {
+    var p = clave(String(s).replace(/[.,º]/g, " ")).split(" ").map(function (w) { return ABREV[w] || w; });
+    while (p.length > 1 && VACIAS[p[0]]) p.shift();
+    return p.join(" ");
+  }
   function num(n, d) {
     if (n === null || n === undefined || isNaN(n)) return "–";
     return Number(n).toLocaleString("es-ES", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0, useGrouping: "always" });
@@ -76,13 +84,23 @@
 
   Promise.all([json("datos/ciudad.json"), json("datos/barrios.json"), json("datos/mapa.json")]).then(function (r) {
     D.ciudad = r[0]; D.barrios = r[1].barrios; D.distritos = r[1].distritos; D.mapa = r[2];
-    D.barrios.forEach(function (b) { porCod[b.c] = b; b.k = clave(b.nombre); });
-    D.distritos.forEach(function (d) { distPorCod[d.c] = d; d.k = clave(d.nombre); });
+    D.barrios.forEach(function (b) { porCod[b.c] = b; b.k = claveBusca(b.nombre); });
+    D.distritos.forEach(function (d) { distPorCod[d.c] = d; d.k = claveBusca(d.nombre); });
     leeHash();
     pintaCiudad();
     preparaControles();
     pintaTodo();
-    if (location.hash.indexOf("b=") > -1 || location.hash.indexOf("d=") > -1) { /* enlace directo: se queda donde está */ }
+    window.addEventListener("hashchange", function () {
+      if (location.hash.indexOf("=") < 0) return; /* enlaces internos (#mapa…) no cambian el estado */
+      var antes = [E.tipo, E.cod, E.plazo, E.grupo].join();
+      E.tipo = null; E.cod = null; E.plazo = 7; E.grupo = -1;
+      leeHash();
+      if ([E.tipo, E.cod, E.plazo, E.grupo].join() === antes) return;
+      E.calle = null;
+      $("#sel-grupo").value = String(E.grupo);
+      document.querySelectorAll('input[name="plazo"]').forEach(function (r) { r.checked = Number(r.value) === E.plazo; });
+      pintaTodo();
+    });
   }).catch(function () {
     $("#ficha").innerHTML = '<p class="vacio" role="alert">No se han podido cargar los datos. Recarga la página.</p>';
   });
@@ -91,8 +109,7 @@
     if (D.calles || cargaCalles.p) return cargaCalles.p;
     cargaCalles.p = json("datos/calles.json").then(function (c) {
       D.calles = c.map(function (x) {
-        var k = clave(x[0]);
-        return { nombre: x[0], barrios: x[1], n: x[2], p7: x.length > 3 ? x[3] : null, p30: x.length > 4 ? x[4] : null, k: k, k2: k.replace(/^\S+\s+/, "") };
+        return { nombre: x[0], barrios: x[1], n: x[2], p7: x.length > 3 ? x[3] : null, p30: x.length > 4 ? x[4] : null, k: claveBusca(x[0]) };
       });
     }).catch(function () { D.calles = []; });
     return cargaCalles.p;
@@ -123,9 +140,13 @@
     $("#c-n").textContent = num(m.avisos);
     $("#c-p7").textContent = pct(c.ciudad.p7);
     $("#c-p30").textContent = pct(c.ciudad.p30);
-    $("#c-sin").textContent = pct(100 - m.pct_resuelto);
+    $("#c-med").textContent = dias(c.ciudad.mediana);
+    $("#c-nota").textContent = "Porcentajes sobre los " + num(m.comparables) + " avisos de los " + m.n_subs + " tipos cuyo cierre se anota de forma fiable. Contando todos los avisos: " + pct(c.todos.p7) + " en una semana y " + pct(c.todos.p30) + " en 30 días.";
     $("#m-universo").innerHTML = "<strong>Universo:</strong> los " + num(m.avisos) + " avisos recibidos del " + fecha(m.primera_recepcion) +
       " al " + fecha(m.corte) + ". De ellos, " + num(m.con_resolucion) + " tienen resolución registrada y " + num(m.sin_resolucion) + " no.";
+    $("#m-fuera").innerHTML = "<strong>Tipos que no se comparan.</strong> " + m.n_subs_fuera + " tipos (" + num(m.fuera) + " avisos) quedan fuera de todas las comparaciones porque su cierre no se anota de forma fiable en este fichero: o menos del 25 % tiene resolución registrada en toda Madrid, o en tres o más distritos no consta casi ninguna. Los mayores: " +
+      c.excluidas.map(function (x) { return esc(x.nombre.toLowerCase()) + " (" + num(x.n) + " avisos, " + pct(x.pct) + " con resolución)"; }).join("; ") + ". Que no conste el cierre no significa que no se atiendan.";
+    $("#m-umbral").textContent = num(m.umbral, 1);
     $("#m-subs").textContent = num(m.n_subs);
     $("#m-corte").textContent = "Datos descargados el 20 de diciembre de 2026; último aviso, " + fecha(m.corte) + ". Población a " + m.fecha_poblacion + "; renta de " + m.anio_renta + ".";
   }
@@ -140,6 +161,14 @@
     sg.addEventListener("change", function () { E.grupo = Number(sg.value); escribeHash(); pintaMapa(); pintaRanking(); });
     $("#sel-medida").addEventListener("change", function (e) { E.medida = e.target.value; pintaMapa(); });
     $("#ver-lotes").addEventListener("change", pintaMapa);
+    $("#ver-hallazgo").addEventListener("click", function () {
+      var zv = D.ciudad.grupos.filter(function (g) { return g.nombre.indexOf("Zonas verdes") === 0; })[0];
+      if (!zv) return;
+      E.grupo = zv.id; E.plazo = 30; E.medida = "dif";
+      $("#sel-medida").value = "dif"; $("#ver-lotes").checked = true;
+      document.querySelectorAll('input[name="plazo"]').forEach(function (r) { r.checked = Number(r.value) === 30; });
+      escribeHash(); pintaTodo();
+    });
 
     var sd = $("#sel-distrito");
     sd.innerHTML += D.distritos.map(function (d) { return '<option value="' + d.c + '">' + esc(d.nombre) + "</option>"; }).join("");
@@ -175,8 +204,14 @@
       if (i >= 0 && ul.children[i]) { q.setAttribute("aria-activedescendant", ul.children[i].id); ul.children[i].scrollIntoView({ block: "nearest" }); }
     }
     function busca() {
-      var t = clave(q.value);
+      var t = claveBusca(q.value);
       if (t.length < 2) { cierra(); return; }
+      if (/^\d{5}$/.test(t)) {
+        activos = [];
+        ul.innerHTML = '<li class="nada" role="option" aria-selected="false" aria-disabled="true" id="sug-0">Aquí no se busca por código postal. Escribe el nombre de tu calle o de tu barrio.</li>';
+        ul.hidden = false; q.setAttribute("aria-expanded", "true"); idx = -1;
+        return;
+      }
       var res = [];
       D.barrios.forEach(function (b) { var p = b.k.indexOf(t); if (p > -1) res.push({ tipo: "b", cod: b.c, nombre: b.nombre, sub: "Barrio · " + distPorCod[b.d].nombre, o: p === 0 ? 0 : 2 }); });
       D.distritos.forEach(function (d) { var p = d.k.indexOf(t); if (p > -1) res.push({ tipo: "d", cod: d.c, nombre: d.nombre, sub: "Distrito", o: p === 0 ? 1 : 3 }); });
@@ -186,18 +221,22 @@
         var cs = [];
         for (var i = 0; i < D.calles.length && cs.length < 40; i++) {
           var c = D.calles[i];
-          var p2 = c.k2.indexOf(t), p1 = c.k.indexOf(t);
-          if (p2 === 0 || p1 === 0) cs.push({ c: c, o: 0 }); else if (p1 > -1) cs.push({ c: c, o: 1 });
+          var p1 = c.k.indexOf(t);
+          if (p1 === 0) cs.push({ c: c, o: 0 }); else if (p1 > -1) cs.push({ c: c, o: 1 });
         }
         cs.sort(function (a, b) { return a.o - b.o || b.c.n - a.c.n; });
+        /* si se ha escrito «calle», «paseo», «avda.»…, las vías van antes que los barrios */
+        var quiereVia = /^(calle|c|cl|c\/|avenida|avda|av|avd|paseo|plaza|pza|pz|glorieta|gta|ronda|camino|carretera|ctra|travesia|pasaje)\s/.test(clave(q.value.replace(/[.,º]/g, " ")) + " ");
+        var vias = [];
         cs.slice(0, 8 - Math.min(res.length, 3)).forEach(function (x) {
           var b = porCod[x.c.barrios[0][0]];
-          res.push({ tipo: "c", calle: x.c, nombre: titulo(x.c.nombre), sub: "Calle · " + (x.c.barrios.length > 1 ? x.c.barrios.length + " barrios" : (b ? b.nombre : "")) });
+          vias.push({ tipo: "c", calle: x.c, nombre: x.c.nombre, sub: "Vía · " + (x.c.barrios.length > 1 ? x.c.barrios.length + " barrios" : (b ? b.nombre : "")) });
         });
+        res = quiereVia ? vias.concat(res) : res.concat(vias);
       }
       activos = res.slice(0, 9);
       if (!activos.length) {
-        ul.innerHTML = '<li class="nada" role="option" aria-selected="false" aria-disabled="true" id="sug-0">' + (D.calles ? "Sin resultados. Prueba con el nombre del barrio." : "Buscando calles…") + "</li>";
+        ul.innerHTML = '<li class="nada" role="option" aria-selected="false" aria-disabled="true" id="sug-0">' + (D.calles ? "No encuentro esa calle. Escribe solo el nombre (por ejemplo, Alcalá) o tu barrio." : "Buscando calles…") + "</li>";
       } else {
         ul.innerHTML = activos.map(function (r, i) {
           return '<li role="option" id="sug-' + i + '" aria-selected="false"><span>' + esc(r.nombre) + '</span><span class="tipo">' + esc(r.sub) + "</span></li>";
@@ -244,10 +283,10 @@
   /* ---------- ficha ---------- */
   function sello(v) {
     if (!v || v.d === null) return "";
-    var claro = v.i !== undefined ? (v.i > 0 || v.s < 0) : true;
-    if (claro && v.d >= 2) return '<span class="sello mas">Por encima de lo esperado</span>';
-    if (claro && v.d <= -2) return '<span class="sello menos">Por debajo de lo esperado</span>';
-    return '<span class="sello igual">Parecido a lo esperado</span>';
+    var u = D.ciudad.meta.umbral, claro = v.i !== undefined ? (v.i > 0 || v.s < 0) : true;
+    if (claro && v.d >= u) return '<span class="sello mas">Más rápido de lo normal para sus avisos</span>';
+    if (claro && v.d <= -u) return '<span class="sello menos">Más lento de lo normal para sus avisos</span>';
+    return '<span class="sello igual">Parecido a lo normal en Madrid</span>';
   }
 
   function pintaFicha() {
@@ -262,7 +301,7 @@
 
     if (E.calle && esBarrio) {
       var ca = E.calle;
-      h += '<div class="calle-nota"><strong>' + esc(titulo(ca.nombre)) + "</strong>: " + num(ca.n) + " avisos en 2026";
+      h += '<div class="calle-nota"><strong>' + esc(ca.nombre) + "</strong>: " + num(ca.n) + " avisos en 2026";
       if (ca.p7 !== null) h += "; el " + pct(P === 7 ? ca.p7 : ca.p30) + " resueltos en " + P + " días";
       else h += " (pocos para dar cifras de la calle)";
       h += ".";
@@ -276,16 +315,16 @@
     }
 
     h += '<div class="tres">';
-    h += '<div class="dato"><p class="etq">Resueltos en ' + P + ' días</p><p class="valor">' + pct(v.p) + '</p><p class="comp">Madrid: ' + pct(cp) + " · esperado aquí: " + pct(v.e) + "</p></div>";
+    h += '<div class="dato"><p class="etq">Resueltos en ' + P + ' días</p><p class="valor">' + pct(v.p) + '</p><p class="comp">Madrid: ' + pct(cp) + " · lo normal para sus avisos: " + pct(v.e) + "</p></div>";
     h += '<div class="dato"><p class="etq">La mitad se resuelve en</p><p class="valor">' + (dias(b.med) || "–") + '</p><p class="comp">Madrid: ' + dias(C.ciudad.mediana) + "</p></div>";
     h += '<div class="dato"><p class="etq">Avisos en 2026</p><p class="valor">' + num(b.n) + '</p><p class="comp">' + num(b.x1000) + " por cada 1.000 vecinos</p></div>";
     h += "</div>";
 
     var dif = v.d, txt;
-    if (Math.abs(dif) < 0.05) txt = "justo lo que cabría esperar";
-    else txt = "<strong>" + num(Math.abs(dif), 1) + " puntos " + (dif > 0 ? "más" : "menos") + "</strong> de lo que cabría esperar";
-    h += '<p class="frase">De cada 100 avisos de ' + esc(b.nombre) + ", " + num(v.p) + " tienen resolución en " + P + " días o menos. Por el tipo de avisos que se dan aquí, lo esperado sería " + num(v.e) + ": es " + txt +
-      ' <span class="peq-in">(margen de error: de ' + signo(v.i) + " a " + signo(v.s) + ")</span>.</p>";
+    if (Math.abs(dif) < 0.05) txt = "Está justo en lo normal";
+    else txt = "Son <strong>" + num(Math.abs(dif), 1) + " puntos " + (dif > 0 ? "más" : "menos") + "</strong>";
+    h += '<p class="frase">De cada 100 avisos de ' + esc(b.nombre) + ", " + num(v.p) + " tienen resolución en " + P + " días o menos. Lo normal en Madrid para avisos como los de aquí: " + num(v.e) + " de cada 100. " + txt +
+      ' <span class="peq-in">(margen de error del cálculo: de ' + signo(v.i) + " a " + signo(v.s) + "; además, un mismo barrio se mueve unos " + num(C.meta.umbral, 0) + " puntos de un semestre a otro)</span>.</p>";
 
     /* tabla por tipo de aviso */
     h += '<h4 class="subtitulo">Por tipo de aviso</h4>';
@@ -297,7 +336,7 @@
       if (!x) return;
       filas++;
       var cg = P === 7 ? g.p7 : g.p30;
-      h += '<tr><th scope="row">' + esc(g.nombre) + (g.poco_registro ? ' <span class="marca-reg" title="En toda Madrid, menos de la mitad de estos avisos tiene resolución registrada a los 90 días">cierre poco registrado</span>' : "") + "</th>";
+      h += '<tr><th scope="row">' + esc(g.nombre) + (g.poco_registro ? ' <span class="marca-reg" title="En toda Madrid, menos de la mitad de estos avisos tiene resolución registrada a los 90 días">pocos cierres a 90 días</span>' : "") + "</th>";
       h += '<td class="num">' + num(x.n) + "</td>";
       h += '<td class="barras"><div class="barra-fila"><div class="barra"><i style="width:' + Math.max(0.5, x.p) + '%"></i></div><span>' + pct(x.p) + "</span></div>" +
         '<div class="barra-fila ref"><div class="barra ref"><i style="width:' + Math.max(0.5, cg) + '%"></i></div><span>' + pct(cg) + "</span></div></td>";
@@ -314,14 +353,15 @@
 
     /* quién presta el servicio */
     var dc = esBarrio ? b.d : b.c;
-    h += '<h4 class="subtitulo">Quién presta cada servicio en ' + esc(distPorCod[dc].nombre) + '</h4><ul class="quien">';
+    h += '<h4 class="subtitulo">Lotes de los contratos en ' + esc(distPorCod[dc].nombre) + '</h4><ul class="quien">';
     C.lotes.forEach(function (l) {
       var x = l.distritos[dc];
       if (!x) return;
       var lote = l.lotes.filter(function (z) { return z.lote === x[0]; })[0];
-      h += '<li><span class="serv">' + esc(l.nombre.replace(/ \(.*/, "")) + '</span><span class="emp">Lote ' + esc(x[0]) + " · " + esc(lote.empresa) + '</span><span class="res">En este distrito, <span class="' + (x[1] >= 0 ? "pos" : "neg") + '">' + signo(x[1]) + " puntos</span> respecto a lo esperado en 30 días</span></li>";
+      var otros = lote.distritos.filter(function (i) { return i !== dc; }).map(function (i) { return distPorCod[i].nombre; });
+      h += '<li><span class="serv">' + esc(l.nombre.replace(/ \(.*/, "")) + '</span><span class="emp">Lote ' + esc(x[0]) + (otros.length ? ", con " + esc(otros.join(", ")) : "") + '</span><span class="res">En este distrito, <span class="' + (x[1] >= 0 ? "pos" : "neg") + '">' + signo(x[1]) + " puntos</span> respecto a lo normal en 30 días</span></li>";
     });
-    h += '</ul><p class="pie">Lotes de los contratos municipales vigentes en 2026. Que una cifra siga a un lote no prueba que la causa sea la empresa: mira «¿De qué depende?».</p>';
+    h += '</ul><p class="pie">Cada servicio municipal se contrata por lotes de varios distritos. Aquí se indica el lote, no se evalúa a nadie: mira «¿De qué depende?».</p>';
     h += "</article>";
     caja.innerHTML = h;
 
@@ -374,10 +414,10 @@
       if (v && v.p !== null) { min = Math.min(min, v.p); max = Math.max(max, v.p); }
     });
     var gnom = E.grupo < 0 ? "todos los avisos" : D.ciudad.grupos[E.grupo].nombre.toLowerCase();
-    var s = '<svg viewBox="-6 -6 ' + (M.ancho + 12) + " " + (M.alto + 12) + '" role="img" aria-label="Mapa de los barrios de Madrid coloreado según ' + (E.medida === "dif" ? "la diferencia con lo esperado" : "el porcentaje resuelto") + " en " + P + " días, " + esc(gnom) + '. Los mismos datos están en la tabla del ranking."><g>';
+    var s = '<svg viewBox="-6 -6 ' + (M.ancho + 12) + " " + (M.alto + 12) + '" role="img" aria-label="Mapa de los barrios de Madrid coloreado según ' + (E.medida === "dif" ? "la diferencia con lo normal" : "el porcentaje resuelto") + " en " + P + " días, " + esc(gnom) + '. Los mismos datos están en la tabla del ranking."><g>';
     D.barrios.forEach(function (b) {
       var v = vals[b.c], f = (!v || v.p === null) ? "url(#sin-dato)" : E.medida === "dif" ? color(v.d) : colorSec(v.p, min, max);
-      s += '<path class="b' + (E.tipo === "b" && E.cod === b.c ? " sel" : "") + '" data-c="' + b.c + '" d="' + M.barrios[b.c] + '" fill="' + f + '"><title>' + esc(b.nombre) + (v ? ": " + pct(v.p) + " en " + P + " días (" + signo(v.d) + " sobre lo esperado)" : ": pocos avisos") + "</title></path>";
+      s += '<path class="b' + (E.tipo === "b" && E.cod === b.c ? " sel" : "") + '" data-c="' + b.c + '" d="' + M.barrios[b.c] + '" fill="' + f + '"><title>' + esc(b.nombre) + (v ? ": " + pct(v.p) + " en " + P + " días (" + signo(v.d) + " sobre lo normal)" : ": pocos avisos") + "</title></path>";
     });
     s += "</g>";
     var con = contratoDeGrupo(), lotes = $("#ver-lotes").checked && con;
@@ -395,19 +435,20 @@
 
     var ley = "";
     if (E.medida === "dif") {
-      ley = "<span>Menos de lo esperado</span><span class=\"escala\" aria-hidden=\"true\">" + ESCALA.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + "</span><span>Más</span><span>(cortes: ±2, ±5, ±10 y ±15 puntos)</span>";
+      ley = "<span>Menos de lo normal</span><span class=\"escala\" aria-hidden=\"true\">" + ESCALA.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + "</span><span>Más</span><span>(cortes: ±2, ±5, ±10 y ±15 puntos)</span>";
     } else {
       ley = "<span>" + pct(min) + '</span><span class="escala" aria-hidden="true">' + SECUENCIAL.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + "</span><span>" + pct(max) + "</span>";
     }
     ley += '<span class="sin"><i></i>Menos de ' + D.ciudad.meta.min_grupo + " avisos</span>";
     $("#leyenda").innerHTML = ley;
     $("#mapa-pie").textContent = "Avisos de 2026 (" + gnom + "), resueltos en " + P + " días. " + (con ? (lotes ? "La línea gruesa separa los lotes del contrato de " + con.nombre.replace(/ \(.*/, "").toLowerCase() + "." : "") : (E.grupo < 0 ? "Elige un tipo de aviso para ver los límites de los lotes de su contrato." : ""));
+    $("#sel-grupo").value = String(E.grupo);
     $("#ver-lotes").disabled = !con;
 
     var ml = "";
     if (con) {
-      ml = '<div class="caja"><h3>' + esc(con.nombre.replace(/ \(.*/, "")) + '</h3><p class="mini">' + con.lotes.length + " lotes. Diferencia con lo esperado en 30 días:</p><table><thead><tr><th scope=\"col\">Lote</th><th scope=\"col\">Empresa</th><th scope=\"col\" class=\"num\">Dif.</th></tr></thead><tbody>" +
-        con.lotes.map(function (l) { return "<tr><td>" + esc(l.lote) + "</td><td>" + esc(l.empresa) + '</td><td class="num ' + (l.dif >= 0 ? "pos" : "neg") + '">' + signo(l.dif) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+      ml = '<div class="caja"><h3>' + esc(con.nombre.replace(/ \(.*/, "")) + '</h3><p class="mini">' + con.lotes.length + " lotes. Diferencia con lo normal en 30 días:</p><table><thead><tr><th scope=\"col\">Lote</th><th scope=\"col\">Distritos</th><th scope=\"col\" class=\"num\">Dif.</th></tr></thead><tbody>" +
+        con.lotes.map(function (l) { return "<tr><td>" + esc(l.lote) + "</td><td>" + esc(l.distritos.map(function (i) { return distPorCod[i].nombre; }).join(", ")) + '</td><td class="num ' + (l.dif >= 0 ? "pos" : "neg") + '">' + signo(l.dif) + "</td></tr>"; }).join("") + "</tbody></table></div>";
     }
     $("#mapa-lotes").innerHTML = ml;
     pintaInfoMapa(E.cod, E.tipo);
@@ -422,7 +463,7 @@
     var v = valores(b, E.grupo, E.plazo), g = E.grupo < 0 ? "Todos los avisos" : D.ciudad.grupos[E.grupo].nombre;
     var h = '<div class="caja"><h3>' + esc(b.nombre) + '</h3><p class="mini">' + esc(distPorCod[b.d].nombre) + " · " + esc(g) + "</p>";
     if (!v) h += '<p class="mini">Menos de ' + D.ciudad.meta.min_grupo + " avisos de este tipo: no se dan cifras.</p>";
-    else h += '<p class="mini"><strong>' + pct(v.p) + "</strong> resueltos en " + E.plazo + " días (" + num(v.n) + " avisos). Esperado: " + pct(v.e) + '. Diferencia: <span class="' + (v.d >= 0 ? "pos" : "neg") + '">' + signo(v.d) + " puntos</span>.</p>";
+    else h += '<p class="mini"><strong>' + pct(v.p) + "</strong> resueltos en " + E.plazo + " días (" + num(v.n) + " avisos). Lo normal: " + pct(v.e) + '. Diferencia: <span class="' + (v.d >= 0 ? "pos" : "neg") + '">' + signo(v.d) + " puntos</span>.</p>";
     h += '<button type="button" class="boton" id="ir-ficha">Ver la ficha completa</button></div>';
     caja.innerHTML = h;
     $("#ir-ficha").addEventListener("click", function () { elige("b", b.c, null, true); });
@@ -465,7 +506,7 @@
     $("#tabla-ranking tbody").innerHTML = h;
     $("#tabla-ranking tbody").querySelectorAll("button[data-b]").forEach(function (x) { x.addEventListener("click", function () { elige("b", Number(x.getAttribute("data-b")), null, true); }); });
     var g = E.grupo < 0 ? "todos los avisos" : D.ciudad.grupos[E.grupo].nombre.toLowerCase();
-    $("#ranking-nota").textContent = "Posición entre los " + total + " barrios con datos según la diferencia entre el porcentaje resuelto en " + P + " días y el esperado por su mezcla de avisos (" + g + "). " + (E.grupo < 0 ? "La raya fina es el margen de error." : "El tipo de aviso se cambia en el mapa.");
+    $("#ranking-nota").textContent = "Posición entre los " + total + " barrios con datos según la diferencia entre el porcentaje resuelto en " + P + " días y lo normal para su mezcla de avisos (" + g + "). " + (E.grupo < 0 ? "La raya fina es el margen de error." : "El tipo de aviso se cambia en el mapa.");
     var bt = $("#ver-todos");
     bt.hidden = !!(dsel || orden === "nombre" || filas.length <= 20);
     bt.textContent = E.todos ? "Ver solo los 10 primeros y los 10 últimos" : "Ver los " + filas.length + " barrios";
@@ -474,11 +515,11 @@
   /* ---------- ¿de qué depende? ---------- */
   function pintaRenta() {
     var R = D.ciudad.renta, P = E.plazo, k = P === 7 ? "dif7" : "dif30", rho = P === 7 ? R.rho7 : R.rho30;
-    $("#renta-texto").innerHTML = "Agrupando los 131 barrios en cuatro tramos de renta, la diferencia con lo esperado en " + P + " días apenas cambia: va de " +
+    $("#renta-texto").innerHTML = "Agrupando los 131 barrios en cuatro tramos de renta, la diferencia con lo normal en " + P + " días apenas cambia: va de " +
       signo(Math.min.apply(null, R.cuartiles.map(function (c) { return c[k]; }))) + " a " + signo(Math.max.apply(null, R.cuartiles.map(function (c) { return c[k]; }))) +
-      " puntos. La correlación entre renta y diferencia es prácticamente nula (ρ de Spearman = " + num(rho.rho, 2) + "). Lo que sí cambia es cuánto se avisa: " +
-      num(R.cuartiles[0].x1000) + " avisos por 1.000 vecinos en el tramo de renta más baja frente a " + num(R.cuartiles[3].x1000) + " en el más alto.";
-    var h = '<table><caption class="oculto">Diferencia con lo esperado por tramo de renta</caption><thead><tr><th scope="col">Tramo de renta por persona</th><th scope="col" class="num">Resueltos</th><th scope="col">Diferencia</th></tr></thead><tbody>';
+      " puntos, sin orden entre tramos. No se aprecia relación entre la renta del barrio y la diferencia (ρ de Spearman = " + num(rho.rho, 2) + "; con 131 barrios, un valor así no se distingue de cero). Lo que sí cambia es cuánto se avisa: " +
+      num(R.cuartiles[0].x1000) + " avisos por 1.000 vecinos en el tramo de renta más baja; " + num(R.cuartiles[1].x1000) + ", " + num(R.cuartiles[2].x1000) + " y " + num(R.cuartiles[3].x1000) + " en los tres siguientes.";
+    var h = '<table><caption class="oculto">Diferencia con lo normal por tramo de renta</caption><thead><tr><th scope="col">Tramo de renta por persona</th><th scope="col" class="num">Resueltos</th><th scope="col">Diferencia</th></tr></thead><tbody>';
     R.cuartiles.forEach(function (c, i) {
       h += '<tr><th scope="row">' + ["Más baja", "Media-baja", "Media-alta", "Más alta"][i] + '<span class="peq">media: ' + num(c.renta) + " €</span></th><td class=\"num\">" + pct(P === 7 ? c.p7 : c.p30) + '</td><td><div class="difbar"><span class="num ' + (c[k] >= 0 ? "pos" : "neg") + '">' + signo(c[k]) + "</span>" + difSvg({ d: c[k] }) + "</div></td></tr>";
     });
@@ -488,14 +529,21 @@
   function pintaLotes() {
     var l = D.ciudad.lotes[Number($("#sel-contrato").value)];
     var nd = function (ids) { return ids.map(function (i) { return distPorCod[i].nombre; }).join(", "); };
-    var h = '<div class="tabla-caja"><table><caption class="oculto">Lotes del contrato de ' + esc(l.nombre) + '</caption><thead><tr><th scope="col">Lote y empresa</th><th scope="col" class="num">Resueltos en 30 días</th><th scope="col">Diferencia</th></tr></thead><tbody>';
+    var h = '<div class="tabla-caja"><table><caption class="oculto">Lotes del contrato de ' + esc(l.nombre) + '</caption><thead><tr><th scope="col">Lote y distritos</th><th scope="col" class="num">Resueltos en 30 días</th><th scope="col">Diferencia</th></tr></thead><tbody>';
     l.lotes.forEach(function (x) {
-      h += '<tr><th scope="row">Lote ' + esc(x.lote) + " · " + esc(x.empresa) + '<span class="peq">' + esc(nd(x.distritos)) + '</span></th><td class="num">' + pct(x.pct) + '<span class="peq">esperado: ' + pct(x.esp) + '</span></td><td><div class="difbar"><span class="num ' + (x.dif >= 0 ? "pos" : "neg") + '">' + signo(x.dif) + "</span>" + difSvg({ d: x.dif }) + "</div></td></tr>";
+      h += '<tr><th scope="row">Lote ' + esc(x.lote) + '<span class="peq">' + esc(nd(x.distritos)) + '</span></th><td class="num">' + pct(x.pct) + '<span class="peq">lo normal: ' + pct(x.esp) + '</span></td><td><div class="difbar"><span class="num ' + (x.dif >= 0 ? "pos" : "neg") + '">' + signo(x.dif) + "</span>" + difSvg({ d: x.dif }) + "</div></td></tr>";
     });
     h += "</tbody></table></div>";
-    var e = Math.round(l.eta2 * 100);
-    h += '<p style="margin-top:.8rem">El lote explica el <strong>' + e + " %</strong> de las diferencias entre distritos en este servicio" + (l.p < 0.05 ? "" : " (no se distingue del azar)") + ".";
-    if (l.fronteras) h += " Entre barrios vecinos de distritos distintos, la diferencia media es de <strong>" + num(l.fronteras.distinto_lote, 1) + " puntos</strong> si los separa un límite de lote y de " + num(l.fronteras.mismo_lote, 1) + " si están en el mismo lote.";
+    h += '<p style="margin-top:.8rem">';
+    if (l.fd) {
+      h += "Entre distritos que se tocan, la diferencia media entre sus barrios vecinos es de <strong>" + num(l.fd.distinto, 1) + " puntos</strong> cuando los separa un límite de lote (" + l.fd.pares_distinto + " pares de distritos) y de <strong>" + num(l.fd.mismo, 1) + "</strong> cuando están en el mismo lote (" + l.fd.pares_mismo + " pares). ";
+      if (l.fd.p < 0.001) h += "Una diferencia así no sale por azar (p &lt; 0,001).";
+      else if (l.fd.p < 0.02) h += "Es un salto moderado, difícil de atribuir al azar (p = " + num(l.fd.p, 3) + ").";
+      else if (l.fd.p < 0.05) h += "La señal es débil (p = " + num(l.fd.p, 2) + ").";
+      else h += "No hay diferencia: en este servicio el lote no se nota (p = " + num(l.fd.p, 2) + ").";
+    } else {
+      h += "En este servicio los lotes no marcan diferencias: los tres resuelven a un ritmo parecido.";
+    }
     h += "</p>";
     h += '<p class="fuente">' + esc(l.vigencia) + ' <a href="' + esc(l.fuente.replace(/^.*?(https?:)/, "$1")) + '">' + esc(l.fuente.replace(/:\s*https?:.*$/, "")) + "</a></p>";
     $("#lotes-tabla").innerHTML = h;

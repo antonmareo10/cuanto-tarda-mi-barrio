@@ -1,16 +1,16 @@
 contrato,plazo,lote,empresa,distritos,n,pct,esperado,dif,dif_inf,dif_sup
-limpieza,7,1,Cespa,3,35251,87.966,86.616,1.350,1.020,1.681
-limpieza,7,2,UTE Valoriza-OHL Servicios Ingesan,4,19758,79.740,77.957,1.783,1.286,2.280
-limpieza,7,3,Urbaser,3,25537,79.062,77.103,1.959,1.520,2.398
-limpieza,7,4,Alfonso Benítez-Acciona,4,29392,84.523,80.831,3.692,3.302,4.081
-limpieza,7,5,Urbaser,4,27755,79.863,78.126,1.737,1.324,2.151
-limpieza,7,6,FCC,3,20864,59.212,73.092,-13.879,-14.388,-13.371
-limpieza,30,1,Cespa,3,32834,91.451,89.393,2.058,1.741,2.376
-limpieza,30,2,UTE Valoriza-OHL Servicios Ingesan,4,18310,83.998,84.481,-0.483,-0.971,0.005
-limpieza,30,3,Urbaser,3,23607,87.936,83.711,4.225,3.791,4.659
-limpieza,30,4,Alfonso Benítez-Acciona,4,27321,87.610,85.983,1.627,1.247,2.008
-limpieza,30,5,Urbaser,4,25824,90.067,84.632,5.435,5.029,5.842
-limpieza,30,6,FCC,3,19515,63.838,81.429,-17.591,-18.093,-17.090
+limpieza,7,1,Cespa,3,35212,88.061,86.710,1.351,1.020,1.681
+limpieza,7,2,UTE Valoriza-OHL Servicios Ingesan,4,19729,79.857,78.069,1.788,1.290,2.285
+limpieza,7,3,Urbaser,3,25497,79.186,77.222,1.964,1.524,2.404
+limpieza,7,4,Alfonso Benítez-Acciona,4,29323,84.722,81.018,3.704,3.313,4.094
+limpieza,7,5,Urbaser,4,27737,79.915,78.176,1.739,1.325,2.153
+limpieza,7,6,FCC,3,20838,59.276,73.181,-13.905,-14.414,-13.396
+limpieza,30,1,Cespa,3,32795,91.557,89.498,2.059,1.741,2.377
+limpieza,30,2,UTE Valoriza-OHL Servicios Ingesan,4,18281,84.131,84.613,-0.482,-0.970,0.007
+limpieza,30,3,Urbaser,3,23567,88.085,83.851,4.234,3.799,4.669
+limpieza,30,4,Alfonso Benítez-Acciona,4,27252,87.832,86.197,1.635,1.254,2.016
+limpieza,30,5,Urbaser,4,25806,90.130,84.690,5.440,5.033,5.847
+limpieza,30,6,FCC,3,19489,63.913,81.536,-17.623,-18.125,-17.121
 zonas_verdes,7,1,UTE Cespa-Gyocivil,3,4382,14.925,48.350,-33.425,-34.807,-32.043
 zonas_verdes,7,2,Valoriza Servicios Medioambientales,4,8200,42.207,50.112,-7.905,-8.899,-6.910
 zonas_verdes,7,3,Valoriza Servicios Medioambientales,3,11948,49.665,47.155,2.511,1.694,3.327
@@ -23,39 +23,39 @@ zonas_verdes,30,3,Valoriza Servicios Medioambientales,3,11948,73.351,58.966,14.3
 zonas_verdes,30,4,UTE Constructora San José-El Ejidillo,4,12558,71.086,57.985,13.101,12.274,13.929
 zonas_verdes,30,5,Alfonso Benítez,4,10801,64.281,58.858,5.423,4.537,6.310
 zonas_verdes,30,6,FCC Medio Ambiente,3,9201,43.028,62.125,-19.097,-20.032,-18.162
-recogida,7,1 Oeste,FCC Medio Ambiente,6,115175,51.279,53.462,-2.183,-2.420,-1.945
-recogida,7,2 Este,UTE Valoriza-Acciona,9,104919,54.172,52.902,1.271,1.023,1.518
-recogida,7,3 Sur,UTE PreZero-Urbaser,6,86766,53.483,52.122,1.361,1.089,1.633
-recogida,30,1 Oeste,FCC Medio Ambiente,6,107544,84.747,83.213,1.534,1.322,1.746
-recogida,30,2 Este,UTE Valoriza-Acciona,9,98406,74.098,80.487,-6.389,-6.614,-6.163
-recogida,30,3 Sur,UTE PreZero-Urbaser,6,81283,85.733,80.027,5.705,5.458,5.952
-pavimentos,7,1,UTE Pacsa-Asfaltos y Pavimentos,4,17178,4.808,5.576,-0.768,-1.101,-0.434
-pavimentos,7,2,UTE Ortiz-Asfaltos Vicálvaro,3,6939,6.125,4.936,1.189,0.696,1.683
-pavimentos,7,3,Aceinsa Movilidad,2,6234,3.144,4.618,-1.474,-1.976,-0.971
-pavimentos,7,4,Lantania,4,13338,6.245,4.913,1.332,0.980,1.684
-pavimentos,7,5,API Movilidad,4,8648,10.049,5.245,4.804,4.356,5.251
-pavimentos,7,6,Dragados,4,12461,1.244,4.870,-3.626,-3.995,-3.257
-pavimentos,30,1,UTE Pacsa-Asfaltos y Pavimentos,4,16063,25.170,24.124,1.045,0.411,1.680
-pavimentos,30,2,UTE Ortiz-Asfaltos Vicálvaro,3,6494,24.946,20.712,4.234,3.299,5.169
-pavimentos,30,3,Aceinsa Movilidad,2,5844,19.456,19.083,0.373,-0.578,1.324
-pavimentos,30,4,Lantania,4,12518,18.973,19.927,-0.954,-1.616,-0.293
-pavimentos,30,5,API Movilidad,4,8123,32.180,21.640,10.540,9.693,11.386
-pavimentos,30,6,Dragados,4,11764,10.617,20.829,-10.212,-10.910,-9.514
+recogida,7,1 Oeste,FCC Medio Ambiente,6,109186,52.961,55.364,-2.403,-2.647,-2.158
+recogida,7,2 Este,UTE Valoriza-Acciona,9,91259,62.185,57.992,4.193,3.926,4.460
+recogida,7,3 Sur,UTE PreZero-Urbaser,6,73939,56.264,57.891,-1.627,-1.924,-1.330
+recogida,30,1 Oeste,FCC Medio Ambiente,6,101905,85.417,85.559,-0.142,-0.354,0.070
+recogida,30,2 Este,UTE Valoriza-Acciona,9,85668,85.019,86.348,-1.329,-1.555,-1.104
+recogida,30,3 Sur,UTE PreZero-Urbaser,6,69171,88.715,86.859,1.856,1.610,2.102
+pavimentos,7,1,UTE Pacsa-Asfaltos y Pavimentos,4,13999,5.865,6.686,-0.821,-1.225,-0.417
+pavimentos,7,2,UTE Ortiz-Asfaltos Vicálvaro,3,5085,8.181,6.478,1.703,1.044,2.362
+pavimentos,7,3,Aceinsa Movilidad,2,4268,3.960,6.416,-2.456,-3.170,-1.742
+pavimentos,7,4,Lantania,4,9619,8.296,6.550,1.746,1.269,2.223
+pavimentos,7,5,API Movilidad,4,6296,13.278,6.966,6.313,5.710,6.916
+pavimentos,7,6,Dragados,4,9268,1.640,6.304,-4.664,-5.150,-4.179
+pavimentos,30,1,UTE Pacsa-Asfaltos y Pavimentos,4,13112,30.567,28.747,1.821,1.058,2.584
+pavimentos,30,2,UTE Ortiz-Asfaltos Vicálvaro,3,4752,32.449,26.975,5.475,4.238,6.711
+pavimentos,30,3,Aceinsa Movilidad,2,3991,24.555,26.246,-1.691,-3.025,-0.356
+pavimentos,30,4,Lantania,4,9012,25.111,26.318,-1.207,-2.095,-0.319
+pavimentos,30,5,API Movilidad,4,5935,41.904,28.393,13.511,12.386,14.636
+pavimentos,30,6,Dragados,4,8769,13.878,26.702,-12.824,-13.732,-11.916
 alumbrado,7,1 Centro,UTE FCC Industrial-Ferrovial Construcción-Serveo,7,5680,89.454,89.310,0.145,-0.594,0.883
 alumbrado,7,2 Oeste,UTE Etralux-Urbalux,4,7170,93.068,92.055,1.014,0.446,1.581
 alumbrado,7,3 Este,Aceinsa Movilidad-Citelum,8,6969,88.951,90.112,-1.161,-1.806,-0.515
 alumbrado,30,1 Centro,UTE FCC Industrial-Ferrovial Construcción-Serveo,7,5036,91.104,90.945,0.159,-0.590,0.908
 alumbrado,30,2 Oeste,UTE Etralux-Urbalux,4,6363,94.688,93.586,1.102,0.530,1.673
 alumbrado,30,3 Este,Aceinsa Movilidad-Citelum,8,6309,90.949,92.188,-1.238,-1.880,-0.596
-mobiliario,7,1,Alfonso Benítez,3,1811,10.933,36.145,-25.212,-27.324,-23.101
-mobiliario,7,2,Valoriza Servicios Medioambientales,4,1752,61.815,37.620,24.195,22.023,26.367
-mobiliario,7,3,Eulen,3,2134,46.813,32.745,14.069,12.186,15.951
-mobiliario,7,4,Eulen,4,1961,46.915,32.380,14.535,12.577,16.492
-mobiliario,7,5,Alfonso Benítez,4,1823,13.878,36.977,-23.099,-25.230,-20.967
-mobiliario,7,6,FCC Medio Ambiente,3,1489,28.543,37.372,-8.829,-11.200,-6.459
-mobiliario,30,1,Alfonso Benítez,3,1811,33.462,48.916,-15.454,-17.602,-13.305
-mobiliario,30,2,Valoriza Servicios Medioambientales,4,1752,71.689,49.969,21.721,19.516,23.925
-mobiliario,30,3,Eulen,3,2134,56.467,43.813,12.654,10.714,14.594
-mobiliario,30,4,Eulen,4,1961,54.870,43.590,11.280,9.264,13.296
-mobiliario,30,5,Alfonso Benítez,4,1823,29.731,49.450,-19.719,-21.883,-17.556
-mobiliario,30,6,FCC Medio Ambiente,3,1489,34.721,50.331,-15.609,-18.011,-13.208
+mobiliario,7,1,Alfonso Benítez,3,1460,12.808,42.440,-29.632,-32.141,-27.124
+mobiliario,7,2,Valoriza Servicios Medioambientales,4,1479,67.005,42.725,24.280,21.792,26.768
+mobiliario,7,3,Eulen,3,1533,62.883,41.677,21.206,18.759,23.653
+mobiliario,7,4,Eulen,4,1384,64.090,41.727,22.363,19.783,24.943
+mobiliario,7,5,Alfonso Benítez,4,1529,15.239,42.172,-26.933,-29.388,-24.478
+mobiliario,7,6,FCC Medio Ambiente,3,1266,30.411,42.200,-11.789,-14.490,-9.089
+mobiliario,30,1,Alfonso Benítez,3,1460,38.562,57.068,-18.506,-21.016,-15.997
+mobiliario,30,2,Valoriza Servicios Medioambientales,4,1479,77.214,56.422,20.792,18.301,23.283
+mobiliario,30,3,Eulen,3,1533,75.082,55.106,19.975,17.518,22.433
+mobiliario,30,4,Eulen,4,1384,74.928,55.507,19.421,16.835,22.006
+mobiliario,30,5,Alfonso Benítez,4,1529,32.767,56.073,-23.307,-25.764,-20.850
+mobiliario,30,6,FCC Medio Ambiente,3,1266,36.335,56.553,-20.218,-22.919,-17.517

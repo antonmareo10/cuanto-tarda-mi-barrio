@@ -1,0 +1,15 @@
+{
+  "plazo7": {
+    "barrios": 131,
+    "con_diferencia_clara": 60,
+    "por_encima": 32,
+    "por_debajo": 28
+  },
+  "plazo30": {
+    "barrios": 131,
+    "con_diferencia_clara": 56,
+    "por_encima": 25,
+    "por_debajo": 31
+  },
+  "umbral_pp": 3.71
+}

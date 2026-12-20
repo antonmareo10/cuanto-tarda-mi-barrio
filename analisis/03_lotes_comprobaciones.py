@@ -39,6 +39,7 @@ def eta2(x, w, lab):
 
 def main() -> None:
     m = pd.read_parquet(TRABAJO / "avisos_2026.parquet")
+    m = m[m.comparable]
     C = json.loads((RAIZ / "analisis" / "lotes_contratos.json").read_text(encoding="utf-8"))["contratos"]
     part = {cid: {d: l for l, v in c["lotes"].items() for d in v["distritos"]} for cid, c in C.items()}
 
@@ -106,6 +107,84 @@ def main() -> None:
     f = pd.DataFrame(filas)
     f.to_csv(RESULTADOS / "lotes_fronteras.csv", index=False)
     print(f.to_string())
+
+    # --- 3. Fronteras por pares de distritos vecinos ---------------------------
+    # Cada barrio entra en varios pares, así que la prueba anterior exagera. Aquí la unidad es el
+    # par de distritos que se tocan: diferencia media entre sus barrios vecinos.
+    filas = []
+    for cid in ("limpieza", "zonas_verdes", "mobiliario", "pavimentos", "recogida"):
+        a = m[m.grupo.isin(C[cid]["grupos"])]
+        if "hasta" in C[cid]:
+            a = a[a.recibido <= pd.Timestamp(C[cid]["hasta"]) + pd.Timedelta(days=1)]
+        g = dif_por(a, "barrio")
+        g = g[g.n >= 50]
+        p = part[cid]
+        pares = defaultdict(list)
+        for x, y in vecinos:
+            if x in g.index and y in g.index and x // 100 != y // 100:
+                pares[tuple(sorted((x // 100, y // 100)))].append(abs(g.dif[x] - g.dif[y]))
+        val = {k: float(np.mean(v)) for k, v in pares.items()}
+        ml = np.array([v for (d1, d2), v in val.items() if p[d1] == p[d2]])
+        dl = np.array([v for (d1, d2), v in val.items() if p[d1] != p[d2]])
+        obs = dl.mean() - ml.mean()
+        todo = np.concatenate([ml, dl])
+        perm = np.array([(lambda z: z[len(ml):].mean() - z[: len(ml)].mean())(RNG.permutation(todo)) for _ in range(20000)])
+        filas.append({"servicio": cid, "pares_distritos_mismo_lote": len(ml), "pares_distritos_distinto_lote": len(dl),
+                      "dif_mismo_lote_pp": round(float(ml.mean()), 1), "dif_distinto_lote_pp": round(float(dl.mean()), 1),
+                      "p_permutacion": round(float((perm >= obs).mean()), 4)})
+    f = pd.DataFrame(filas)
+    f.to_csv(RESULTADOS / "lotes_fronteras_distritos.csv", index=False)
+    print(f.to_string())
+
+    # --- 4. Placebos: ¿cuánto «explica» un reparto de distritos contiguos cualquier cosa? ---
+    ref = pd.read_csv(TRABAJO / "barrios_ref.csv")
+    filas = []
+    rd = ref.dropna(subset=["renta"]).groupby("dist").apply(
+        lambda t: np.average(t.renta, weights=t.poblacion), include_groups=False)
+    pob = ref.groupby("dist").poblacion.sum()
+    for nombre, pp in (("limpieza, zonas verdes y mobiliario", part["limpieza"]), ("pavimentos", part["pavimentos"])):
+        lab = np.array([pp[d] for d in rd.index])
+        filas.append({"variable": "renta media por persona del distrito", "reparto": nombre,
+                      "eta2": round(eta2(rd.to_numpy(), pob.reindex(rd.index).to_numpy(), lab), 3)})
+        for grupo in ("Señales y semáforos", "Fuentes", "Áreas infantiles y de mayores", "Alumbrado público"):
+            g = dif_por(m[m.grupo == grupo], "dist")
+            lab = np.array([pp[d] for d in g.index])
+            filas.append({"variable": f"avisos de «{grupo}» (otro contrato)", "reparto": nombre,
+                          "eta2": round(eta2(g.dif.to_numpy(), g.n.to_numpy(), lab), 3)})
+    f = pd.DataFrame(filas)
+    f.to_csv(RESULTADOS / "lotes_placebos.csv", index=False)
+    print(f.to_string())
+
+    # --- 5. ¿Depende el resultado de un solo lote? -----------------------------
+    filas = []
+    for cid in ("limpieza", "zonas_verdes", "mobiliario", "pavimentos", "recogida"):
+        a = m[m.grupo.isin(C[cid]["grupos"])]
+        if "hasta" in C[cid]:
+            a = a[a.recibido <= pd.Timestamp(C[cid]["hasta"]) + pd.Timedelta(days=1)]
+        g = dif_por(a, "dist")
+        lab = np.array([part[cid][d] for d in g.index])
+        x, w = g.dif.to_numpy(), g.n.to_numpy()
+        fila = {"servicio": cid, "eta2_todos": round(eta2(x, w, lab), 3)}
+        sin = {l: eta2(x[lab != l], w[lab != l], lab[lab != l]) for l in np.unique(lab)} if len(np.unique(lab)) > 2 else {}
+        if sin:
+            l = min(sin, key=sin.get)
+            fila.update({"lote_que_mas_pesa": l, "eta2_sin_ese_lote": round(sin[l], 3)})
+        filas.append(fila)
+    f = pd.DataFrame(filas)
+    f.to_csv(RESULTADOS / "lotes_sin_un_lote.csv", index=False)
+    print(f.to_string())
+
+    # --- 6. Estabilidad: el mismo barrio en las dos mitades del año -------------
+    PL = 7
+    a = m[m.seguimiento >= PL]
+    r = (a.evento & (a.dias <= PL)).astype(float)
+    esp = a["sub"].map(r.groupby(a["sub"]).mean())
+    t = pd.DataFrame({"barrio": a.barrio, "mitad": np.where(a.mes <= 6, "s1", "s2"), "d": 100 * (r - esp)})
+    pv = t.groupby(["barrio", "mitad"]).d.mean().unstack()
+    est = {"plazo": PL, "barrios": int(len(pv)), "correlacion_entre_semestres": round(float(pv.s1.corr(pv.s2)), 3),
+           "desv_tipica_de_la_diferencia_pp": round(float((pv.s1 - pv.s2).std()), 2)}
+    (RESULTADOS / "estabilidad_semestres.json").write_text(json.dumps(est, indent=2), encoding="utf-8")
+    print(est)
 
 
 if __name__ == "__main__":

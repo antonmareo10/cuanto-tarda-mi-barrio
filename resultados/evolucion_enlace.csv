@@ -1,5 +1,5 @@
-anio,recibidos,tramitados,claves_duplicadas_recibidos,claves_duplicadas_tramitados,tramitados_enlazados,pct_tramitados_enlazados,ultima_resolucion,avisos_ene_oct
-2023,573774,455654,8,5,455649,100.0,2024-01-15,484969
-2024,588845,439230,5,4,439226,100.0,2025-04-11,503512
-2025,670831,519563,15,7,519556,100.0,2025-12-29,569848
-2026,729043,563107,5,5,563102,100.0,2026-12-18,634859
+anio,recibidos,tramitados,claves_duplicadas_recibidos,claves_duplicadas_tramitados,tramitados_enlazados,pct_tramitados_enlazados,ultima_resolucion,avisos_ene_oct_todos,avisos_ene_oct
+2023,573774,455654,8,5,455649,100.0,2024-01-15,484969,432018
+2024,588845,439230,5,4,439226,100.0,2025-04-11,503512,447092
+2025,670831,519563,15,7,519556,100.0,2025-12-29,569848,497937
+2026,729043,563107,5,5,563102,100.0,2026-12-18,634859,555561

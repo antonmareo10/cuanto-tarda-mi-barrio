@@ -237,3 +237,11 @@ tr.corte td { text-align: center; border-bottom: 1px solid var(--linea); padding
   .mapa-lado table th:nth-child(1) { width: 3.2rem; }
   .mapa-lado table th:nth-child(3) { width: 3.6rem; }
 }
+
+/* nota bajo las cifras de ciudad y bloque «para qué sirve» */
+.cifras-nota { margin: 0.9rem 0 0; font-size: 0.85rem; color: #cdd5e4; max-width: 62rem; }
+.seccion.sirve { padding-top: 1.6rem; padding-bottom: 1.6rem; }
+.sirve-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+.sirve-rejilla p { margin: 0; font-size: 0.95rem; }
+.boton-sec.enlinea { display: block; margin-top: 0.7rem; }
+@media (max-width: 760px) { .sirve-rejilla { grid-template-columns: 1fr; gap: 0.9rem; } }

@@ -3,7 +3,7 @@
 Pon tu calle o tu barrio y mira cuánto se tarda en resolver cada tipo de aviso de los vecinos de Madrid (limpieza, aceras, farolas, arbolado…), comparado con el resto de la ciudad. Hecho con datos abiertos del Ayuntamiento de Madrid.
 
 - **Web** (`web/`): estática, sin servidor, sin dependencias, sin cookies ni rastreadores. Buscador de calles y barrios, ficha por barrio y distrito, mapa de los 131 barrios, ranking, evolución y método.
-- **Estudio** (`estudio/informe.pdf`): «Las fronteras invisibles». El tiempo de respuesta no sigue la renta del barrio; sigue los lotes de los contratos de servicios.
+- **Estudio** (`estudio/informe.pdf`): «Las fronteras invisibles». El tiempo de respuesta no se ordena por la renta del barrio; en zonas verdes, mobiliario urbano y calzadas cambia al cruzar el límite de un lote de contrato.
 - **Análisis** (`analisis/`) y **resultados** (`resultados/`): cada cifra de la web y del estudio sale de un fichero de `resultados/`.
 
 ## Verla en local
@@ -23,12 +23,13 @@ y abrir http://127.0.0.1:8765/
 | Barrios municipales de Madrid (300496-0-barrios-madrid) y Límites administrativos actuales (900012-0-limites-administrativos-mapas) | Nombres y mapa |
 | Población por distrito y barrio a 1 de enero (300557-0-poblacion-distrito-barrio) | Avisos por habitante |
 | Panel de indicadores de distritos y barrios (300087-0-indicadores-distritos) | Renta por barrio |
+| Callejero oficial del Ayuntamiento de Madrid (213605-0-callejero-oficial-madrid), viales vigentes | Nombre oficial de las vías del buscador |
 
-Los lotes de los contratos (qué empresa presta cada servicio en cada distrito) están en `analisis/lotes_contratos.json`, con su fuente.
+Los lotes de los contratos (qué distritos agrupa cada lote) están en `analisis/lotes_contratos.json`, con su fuente.
 
 ## Rehacer el análisis
 
-Los ficheros crudos (más de 1 GB) no están en el repositorio. Se descargan del portal y se guardan en la carpeta que indique la variable `CTMB_CRUDOS` con estos nombres: `rAAAA.csv` (recibidos) y `tAAAA.csv` (tramitados) para 2023-2026, `barrios_topo.json`, `barrios.csv`, `poblacion.csv` y `panel_acumulado.csv`. El portal limita las descargas seguidas: de una en una y con pausas.
+Los ficheros crudos (más de 1 GB) no están en el repositorio. Se descargan del portal y se guardan en la carpeta que indique la variable `CTMB_CRUDOS` con estos nombres: `rAAAA.csv` (recibidos) y `tAAAA.csv` (tramitados) para 2023-2026, `barrios_topo.json`, `barrios.csv`, `poblacion.csv`, `panel_acumulado.csv` y `viales.csv` (viales vigentes del callejero). El portal limita las descargas seguidas: de una en una y con pausas.
 
 ```
 pip install pandas numpy scipy pyarrow shapely pyproj matplotlib playwright
@@ -36,10 +37,11 @@ cd analisis
 python 00_referencia.py           # barrios, población, renta y mapa
 python 01_prepara_2026.py         # enlaza recibidos y tramitados
 python 02_analisis_2026.py        # ciudad, barrios, distritos, renta y lotes
-python 03_lotes_comprobaciones.py # reparto cruzado y fronteras
+python 03_lotes_comprobaciones.py # fronteras, placebos, peso de cada lote y estabilidad
 python 04_evolucion.py            # 2023-2026
 python 05_exporta_web.py          # JSON de la web
 python 06_estudio.py              # informe
+python 07_pdf.py                  # PDF del informe
 ```
 
 ## Pruebas
@@ -50,7 +52,9 @@ python 06_estudio.py              # informe
 
 - Se cuentan todos los avisos **recibidos**, tengan o no resolución. Medir solo los resueltos engaña.
 - Medidas: % con resolución en 7, 30 y 90 días (entre avisos con ese seguimiento) y mediana de Kaplan-Meier.
-- Comparación entre barrios descontando la mezcla de avisos (estandarización indirecta por subcategoría), con intervalo del 95 %.
+- Quedan fuera de las comparaciones los tipos de aviso cuyo cierre no se anota de forma fiable (lista y regla en `resultados/subcategorias_excluidas.csv`).
+- Comparación entre barrios descontando la mezcla de avisos (estandarización indirecta por subcategoría), con intervalo del 95 % y un umbral de estabilidad entre semestres.
+- Lotes de contratos: se comparan barrios vecinos a un lado y otro de un límite de lote, por parejas de distritos. No se evalúa a ninguna empresa.
 - «Resuelto» no siempre es «arreglado» (también se cierra por cancelación o traslado) y «sin resolución registrada» no siempre es «sin atender».
 
 Código con licencia MIT. Datos: Ayuntamiento de Madrid (CC BY 4.0). Autor: Antonio González Fernández.

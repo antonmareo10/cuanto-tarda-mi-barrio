@@ -1,0 +1,132 @@
+barrio,nombre,dist,distrito,poblacion,renta
+101,Palacio,1,Centro,23410,23770
+102,Embajadores,1,Centro,48085,18177
+103,Cortes,1,Centro,10740,24671
+104,Justicia,1,Centro,18140,28051
+105,Universidad,1,Centro,33326,22689
+106,Sol,1,Centro,8099,21020
+201,Imperial,2,Arganzuela,24313,23591
+202,Acacias,2,Arganzuela,36069,24444
+203,Chopera,2,Arganzuela,20366,18830
+204,Legazpi,2,Arganzuela,19916,25356
+205,Delicias,2,Arganzuela,29210,22273
+206,Palos de la Frontera,2,Arganzuela,25737,21157
+207,Atocha,2,Arganzuela,2939,21254
+301,Pacífico,3,Retiro,33838,23449
+302,Adelfas,3,Retiro,18892,24543
+303,Estrella,3,Retiro,22692,27595
+304,Ibiza,3,Retiro,21589,26761
+305,Los Jerónimos,3,Retiro,6774,31815
+306,Niño Jesús,3,Retiro,15078,31955
+401,Recoletos,4,Salamanca,15223,36397
+402,Goya,4,Salamanca,29627,28823
+403,Fuente del Berro,4,Salamanca,21462,23926
+404,Guindalera,4,Salamanca,43038,25573
+405,Lista,4,Salamanca,21108,28960
+406,Castellana,4,Salamanca,16798,34843
+501,El Viso,5,Chamartín,17366,35797
+502,Prosperidad,5,Chamartín,36910,24830
+503,Ciudad Jardín,5,Chamartín,18807,24765
+504,Hispanoamérica,5,Chamartín,32016,31917
+505,Nueva España,5,Chamartín,25402,34371
+506,Castilla,5,Chamartín,17592,28189
+601,Bellas Vistas,6,Tetuán,30751,16653
+602,Cuatro Caminos,6,Tetuán,35788,24540
+603,Castillejos,6,Tetuán,21189,26447
+604,Almenara,6,Tetuán,24271,16415
+605,Valdeacederas,6,Tetuán,28641,15348
+606,Berruguete,6,Tetuán,27136,15679
+701,Gaztambide,7,Chamberí,23670,26058
+702,Arapiles,7,Chamberí,24883,25893
+703,Trafalgar,7,Chamberí,25114,26431
+704,Almagro,7,Chamberí,19404,33425
+705,Ríos Rosas,7,Chamberí,28065,29358
+706,Vallehermoso,7,Chamberí,20386,30728
+801,El Pardo,8,Fuencarral - El Pardo,3472,18296
+802,Fuentelarreina,8,Fuencarral - El Pardo,3567,36195
+803,Peñagrande,8,Fuencarral - El Pardo,45120,22816
+804,Pilar,8,Fuencarral - El Pardo,46659,17793
+805,La Paz,8,Fuencarral - El Pardo,31835,26477
+806,Valverde,8,Fuencarral - El Pardo,67737,20138
+807,Mirasierra,8,Fuencarral - El Pardo,37918,29407
+808,El Goloso,8,Fuencarral - El Pardo,19729,27155
+901,Casa de Campo,9,Moncloa - Aravaca,13530,23494
+902,Argüelles,9,Moncloa - Aravaca,24802,28664
+903,Ciudad Universitaria,9,Moncloa - Aravaca,17077,30310
+904,Valdezarza,9,Moncloa - Aravaca,31799,18383
+905,Valdemarín,9,Moncloa - Aravaca,7705,36918
+906,El Plantío,9,Moncloa - Aravaca,3161,25350
+907,Aravaca,9,Moncloa - Aravaca,28183,30206
+1001,Los Cármenes,10,Latina,18562,14416
+1002,Puerta del Ángel,10,Latina,45854,15310
+1003,Lucero,10,Latina,38150,14814
+1004,Aluche,10,Latina,68548,15162
+1005,Campamento,10,Latina,20742,14656
+1006,Cuatro Vientos,10,Latina,7057,17516
+1007,Águilas,10,Latina,52226,15144
+1101,Comillas,11,Carabanchel,24009,15403
+1102,Opañel,11,Carabanchel,35843,14134
+1103,San Isidro,11,Carabanchel,42556,13288
+1104,Vista Alegre,11,Carabanchel,50465,12736
+1105,Puerta Bonita,11,Carabanchel,39269,11651
+1106,Buenavista,11,Carabanchel,52523,14879
+1107,Abrantes,11,Carabanchel,33425,12515
+1201,Orcasitas,12,Usera,23677,13337
+1202,Orcasur,12,Usera,15036,11656
+1203,San Fermín,12,Usera,24705,12044
+1204,Almendrales,12,Usera,24801,12826
+1205,Moscardó,12,Usera,28874,12693
+1206,Zofío,12,Usera,15528,11493
+1207,Pradolongo,12,Usera,20316,9910
+1301,Entrevías,13,Puente de Vallecas,37773,10790
+1302,San Diego,13,Puente de Vallecas,51351,10252
+1303,Palomeras Bajas,13,Puente de Vallecas,42052,13967
+1304,Palomeras Sureste,13,Puente de Vallecas,44822,13353
+1305,Portazgo,13,Puente de Vallecas,30348,11817
+1306,Numancia,13,Puente de Vallecas,51578,12136
+1401,Pavones,14,Moratalaz,9111,16403
+1402,Horcajo,14,Moratalaz,6378,19542
+1403,Marroquina,14,Moratalaz,26140,20036
+1404,Media Legua,14,Moratalaz,17616,17680
+1405,Fontarrón,14,Moratalaz,17957,13983
+1406,Vinateros,14,Moratalaz,17203,15632
+1501,Ventas,15,Ciudad Lineal,52396,15254
+1502,Pueblo Nuevo,15,Ciudad Lineal,65545,14782
+1503,Quintana,15,Ciudad Lineal,26752,16290
+1504,La Concepción,15,Ciudad Lineal,22387,19248
+1505,San Pascual,15,Ciudad Lineal,19141,22329
+1506,San Juan Bautista,15,Ciudad Lineal,13235,28260
+1507,Colina,15,Ciudad Lineal,6812,27706
+1508,Atalaya,15,Ciudad Lineal,1690,33140
+1509,Costillares,15,Ciudad Lineal,22376,29377
+1601,Palomas,16,Hortaleza,7118,34774
+1602,Piovera,16,Hortaleza,15368,34949
+1603,Canillas,16,Hortaleza,40494,19994
+1604,Pinar del Rey,16,Hortaleza,53458,16824
+1605,Apóstol Santiago,16,Hortaleza,15702,18213
+1606,Valdefuentes,16,Hortaleza,77038,25293
+1701,Villaverde Alto - Casco Histórico de Villaverde,17,Villaverde,51913,11511
+1702,San Cristóbal,17,Villaverde,19732,8042
+1703,Butarque,17,Villaverde,23193,13620
+1704,Los Rosales,17,Villaverde,39454,12703
+1705,Ángeles,17,Villaverde,38259,13515
+1801,Casco Histórico de Vallecas,18,Villa de Vallecas,43518,11951
+1802,Santa Eugenia,18,Villa de Vallecas,23919,17041
+1803,Ensanche de Vallecas,18,Villa de Vallecas,60129,16757
+1901,Casco Histórico de Vicálvaro,19,Vicálvaro,37777,12291
+1902,Valdebernardo,19,Vicálvaro,17260,17593
+1903,Valderrivas,19,Vicálvaro,17878,18168
+1904,El Cañaveral,19,Vicálvaro,24945,19187
+2001,Simancas,20,San Blas - Canillejas,30614,15675
+2002,Hellín,20,San Blas - Canillejas,10272,11986
+2003,Amposta,20,San Blas - Canillejas,10349,10787
+2004,Arcos,20,San Blas - Canillejas,26309,14493
+2005,Rosas,20,San Blas - Canillejas,30400,19981
+2006,Rejas,20,San Blas - Canillejas,18584,19155
+2007,Canillejas,20,San Blas - Canillejas,30418,15070
+2008,El Salvador,20,San Blas - Canillejas,11580,26077
+2101,Alameda de Osuna,21,Barajas,20023,24417
+2102,Aeropuerto,21,Barajas,1928,12420
+2103,Casco Histórico de Barajas,21,Barajas,8600,15952
+2104,Timón,21,Barajas,12401,19498
+2105,Corralejos,21,Barajas,7661,29312

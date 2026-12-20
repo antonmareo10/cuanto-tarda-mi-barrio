@@ -1,0 +1,21 @@
+servicio,pares,n_pares,dif_media_pp,dif_mediana_pp
+limpieza,mismo distrito,186,5.07,3.19
+limpieza,distinto lote,63,9.79,7.48
+limpieza,"distinto distrito, mismo lote",75,6.93,5.32
+limpieza,"p (distinto lote > mismo lote, permutación)",138,0.0156,
+zonas_verdes,mismo distrito,184,6.27,5.16
+zonas_verdes,distinto lote,62,22.61,24.89
+zonas_verdes,"distinto distrito, mismo lote",74,7.92,6.17
+zonas_verdes,"p (distinto lote > mismo lote, permutación)",136,0.0,
+mobiliario,mismo distrito,112,7.43,6.41
+mobiliario,distinto lote,47,25.8,27.77
+mobiliario,"distinto distrito, mismo lote",42,8.4,8.17
+mobiliario,"p (distinto lote > mismo lote, permutación)",89,0.0,
+pavimentos,mismo distrito,184,4.47,3.84
+pavimentos,"distinto distrito, mismo lote",76,4.12,3.07
+pavimentos,distinto lote,60,8.87,6.81
+pavimentos,"p (distinto lote > mismo lote, permutación)",136,0.0,
+recogida,mismo distrito,186,2.31,1.77
+recogida,distinto lote,38,8.07,8.13
+recogida,"distinto distrito, mismo lote",100,4.35,3.09
+recogida,"p (distinto lote > mismo lote, permutación)",138,0.0,

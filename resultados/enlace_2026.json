@@ -1,0 +1,19 @@
+{
+  "fichero_recibidos": "Avisos ciudadanos recibidos (SIC). 2026",
+  "fichero_tramitados": "Avisos ciudadanos tramitados (SIC). 2026",
+  "filas_recibidos": 729043,
+  "filas_tramitados": 563107,
+  "claves_duplicadas_recibidos": 5,
+  "claves_duplicadas_tramitados": 5,
+  "tramitados_sin_pareja_en_recibidos": 0,
+  "excluidos_pruebas_y_desactivadas": 37,
+  "excluidos_sin_distrito_o_barrio": 2,
+  "avisos_en_analisis": 728999,
+  "con_resolucion": 563084,
+  "sin_resolucion_registrada": 165915,
+  "pct_con_resolucion": 77.24,
+  "primera_recepcion": "2026-01-01 00:33:25",
+  "ultima_recepcion": "2026-12-18 23:58:52",
+  "corte": "2026-12-18 23:58:52",
+  "sin_coordenadas_validas": 5
+}

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cuánto tarda mi barrio? Avisos de los vecinos de Madrid, barrio a barrio</title>
+<meta name="description" content="Pon tu calle o tu barrio y mira cuánto se tarda en resolver cada tipo de aviso (limpieza, aceras, farolas, arbolado…) frente a la media de Madrid. Con datos abiertos del Ayuntamiento de Madrid.">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+
+<header class="cabecera">
+  <div class="ancho">
+    <p class="marca"><span class="marca-punto" aria-hidden="true"></span> Datos abiertos del Ayuntamiento de Madrid · 2026</p>
+    <h1>¿Cuánto tarda mi barrio?</h1>
+    <p class="entradilla">Una farola fundida, un contenedor roto, una baldosa suelta. Pon tu calle o tu barrio y mira cuánto se tarda en resolver cada tipo de aviso, comparado con el resto de Madrid.</p>
+
+    <div class="buscador">
+      <label for="q">Tu calle o tu barrio</label>
+      <div class="buscador-caja">
+        <input id="q" type="text" role="combobox" autocomplete="off" spellcheck="false"
+               aria-expanded="false" aria-controls="sugerencias" aria-autocomplete="list"
+               placeholder="Por ejemplo: Bravo Murillo, Aluche, Chamberí">
+        <ul id="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
+      </div>
+      <p class="ejemplos" id="ejemplos">O prueba con
+        <button type="button" data-b="1004">Aluche</button>
+        <button type="button" data-b="102">Embajadores</button>
+        <button type="button" data-b="1201">Orcasitas</button>
+        <button type="button" data-b="703">Trafalgar</button>
+      </p>
+    </div>
+
+    <dl class="cifras" id="cifras-ciudad" aria-label="Madrid en 2026">
+      <div><dt>Avisos recibidos en 2026</dt><dd id="c-n">…</dd></div>
+      <div><dt>Resueltos en una semana</dt><dd id="c-p7">…</dd></div>
+      <div><dt>Resueltos en 30 días</dt><dd id="c-p30">…</dd></div>
+      <div><dt>Sin resolución registrada</dt><dd id="c-sin">…</dd></div>
+    </dl>
+  </div>
+</header>
+
+<nav class="indice" aria-label="Secciones">
+  <div class="ancho">
+    <a href="#barrio">Tu barrio</a>
+    <a href="#mapa">Mapa</a>
+    <a href="#ranking">Ranking</a>
+    <a href="#porque">¿De qué depende?</a>
+    <a href="#metodo">Método</a>
+  </div>
+</nav>
+
+<main id="contenido">
+
+<section id="barrio" class="seccion" aria-labelledby="h-barrio">
+  <div class="ancho">
+    <div class="seccion-cab">
+      <h2 id="h-barrio">Tu barrio</h2>
+      <fieldset class="conmutador" id="plazo">
+        <legend>Plazo que se mide</legend>
+        <label><input type="radio" name="plazo" value="7" checked> <span>En 7 días</span></label>
+        <label><input type="radio" name="plazo" value="30"> <span>En 30 días</span></label>
+      </fieldset>
+    </div>
+    <div id="ficha" aria-live="polite">
+      <p class="vacio">Busca tu calle o tu barrio arriba, o tócalo en el mapa.</p>
+    </div>
+  </div>
+</section>
+
+<section id="mapa" class="seccion alt" aria-labelledby="h-mapa">
+  <div class="ancho">
+    <h2 id="h-mapa">El mapa de los 131 barrios</h2>
+    <p class="nota-sec">El color compara cada barrio con lo que cabría esperar por el tipo de avisos que recibe. Azul: se resuelve más de lo esperado. Naranja: menos.</p>
+    <div class="controles">
+      <div class="campo">
+        <label for="sel-grupo">Tipo de aviso</label>
+        <select id="sel-grupo"></select>
+      </div>
+      <div class="campo">
+        <label for="sel-medida">Qué se pinta</label>
+        <select id="sel-medida">
+          <option value="dif">Diferencia con lo esperado</option>
+          <option value="pct">Porcentaje resuelto en el plazo</option>
+        </select>
+      </div>
+      <label class="casilla"><input type="checkbox" id="ver-lotes" checked> <span>Marcar los límites de los lotes del contrato</span></label>
+    </div>
+    <div class="mapa-rejilla">
+      <figure class="mapa-fig">
+        <div id="mapa-svg"></div>
+        <figcaption>
+          <div id="leyenda" class="leyenda"></div>
+          <p id="mapa-pie" class="pie"></p>
+        </figcaption>
+      </figure>
+      <aside class="mapa-lado" aria-live="polite">
+        <div id="mapa-info"><p class="vacio">Pasa el cursor o toca un barrio para ver sus cifras. El ranking de abajo recoge los mismos datos en una tabla.</p></div>
+        <div id="mapa-lotes"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="ranking" class="seccion" aria-labelledby="h-ranking">
+  <div class="ancho">
+    <h2 id="h-ranking">Ranking de barrios</h2>
+    <p class="nota-sec" id="ranking-nota"></p>
+    <div class="controles">
+      <div class="campo">
+        <label for="sel-distrito">Distrito</label>
+        <select id="sel-distrito"><option value="0">Todos los distritos</option></select>
+      </div>
+      <div class="campo">
+        <label for="sel-orden">Ordenar por</label>
+        <select id="sel-orden">
+          <option value="dif">Diferencia con lo esperado</option>
+          <option value="pct">Porcentaje resuelto</option>
+          <option value="n">Número de avisos</option>
+          <option value="nombre">Nombre</option>
+        </select>
+      </div>
+    </div>
+    <div class="tabla-caja">
+      <table id="tabla-ranking">
+        <caption class="oculto">Barrios de Madrid según el porcentaje de avisos resueltos en el plazo elegido</caption>
+        <thead><tr>
+          <th scope="col" class="num">N.º</th>
+          <th scope="col">Barrio</th>
+          <th scope="col" class="num col-n">Avisos</th>
+          <th scope="col" class="num">Resueltos</th>
+          <th scope="col" class="num col-esp">Esperado</th>
+          <th scope="col">Diferencia</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <button type="button" id="ver-todos" class="boton-sec">Ver los 131 barrios</button>
+  </div>
+</section>
+
+<section id="porque" class="seccion alt" aria-labelledby="h-porque">
+  <div class="ancho">
+    <h2 id="h-porque">¿De qué depende que se tarde más o menos?</h2>
+    <div class="dos">
+      <article class="bloque">
+        <h3>No depende de la renta del barrio</h3>
+        <p id="renta-texto"></p>
+        <div id="renta-grafico"></div>
+      </article>
+      <article class="bloque">
+        <h3>Depende del servicio… y del lote del contrato</h3>
+        <p>Cada servicio lo presta una empresa distinta en cada grupo de distritos (un «lote» del contrato municipal). Los distritos de un mismo lote se parecen mucho entre sí, y las diferencias aparecen justo al cruzar el límite del lote.</p>
+        <div class="campo">
+          <label for="sel-contrato">Servicio</label>
+          <select id="sel-contrato"></select>
+        </div>
+        <div id="lotes-tabla"></div>
+      </article>
+    </div>
+    <p class="aviso" id="aviso-lotes"><strong>Ojo con la lectura.</strong> Que las cifras sigan los lotes no prueba que la causa sea la empresa: en cada lote cambian también el equipo municipal que inspecciona, la forma de anotar el cierre de los avisos y el estado de las calles, los árboles o el mobiliario. Además, el lote más rápido y el más lento cambian de un año a otro.</p>
+  </div>
+</section>
+
+<section id="metodo" class="seccion" aria-labelledby="h-metodo">
+  <div class="ancho">
+    <h2 id="h-metodo">Cómo está hecho</h2>
+    <div class="metodo">
+      <div>
+        <h3>Qué se mide</h3>
+        <ul>
+          <li id="m-universo"></li>
+          <li><strong>Resueltos en 7 o en 30 días:</strong> de cada 100 avisos recibidos, cuántos tienen resolución registrada en ese plazo. Solo entran los avisos que ya han tenido ese tiempo para resolverse.</li>
+          <li><strong>La mitad se resuelve en…:</strong> días que pasan hasta que la mitad de los avisos tiene resolución. Los que siguen sin resolución también cuentan (método de Kaplan-Meier); si no se llega a la mitad, se dice.</li>
+          <li><strong>Esperado y diferencia:</strong> no es lo mismo una farola que una acera. Para cada barrio se calcula el porcentaje que tendría si cada uno de sus avisos se resolviera al ritmo de toda Madrid para ese mismo tipo (<span id="m-subs">81</span> subtipos). La diferencia, en puntos, es lo que el barrio va por delante o por detrás. La raya fina es el margen de error del 95 %.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Lo que estos datos no dicen</h3>
+        <ul>
+          <li><strong>«Resuelto» no siempre es «arreglado».</strong> Según la documentación del conjunto de datos, un aviso también se cierra si se cancela por no proceder o si se traslada a otro organismo.</li>
+          <li><strong>«Sin resolución registrada» no siempre es «sin atender».</strong> En algunos tipos (ratas y cucarachas, tapas de registro, peticiones de elementos nuevos) casi nunca consta el cierre, quizá porque se gestionan en otro sistema. Van marcados.</li>
+          <li>Los avisos no llevan identificador: se enlazan los ficheros de recibidos y tramitados por fecha, hora, categoría y dirección. En 2026 casan todos los tramitados.</li>
+          <li>La calle del buscador sale de los propios avisos; las cifras de una calle solo se dan con 50 avisos o más.</li>
+          <li>Comparar barrios no es juzgar a nadie: es saber qué esperar y dónde mirar.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Fuentes</h3>
+        <ul class="fuentes">
+          <li><a href="https://datos.madrid.es/dataset/212411-0-madrid-avisa">Avisos ciudadanos</a> (recibidos y tramitados, 2023-2026)</li>
+          <li><a href="https://datos.madrid.es/dataset/300496-0-barrios-madrid">Barrios municipales de Madrid</a> y <a href="https://datos.madrid.es/dataset/900012-0-limites-administrativos-mapas">Límites administrativos</a></li>
+          <li><a href="https://datos.madrid.es/dataset/300557-0-poblacion-distrito-barrio">Población por distrito y barrio</a></li>
+          <li><a href="https://datos.madrid.es/dataset/300087-0-indicadores-distritos">Panel de indicadores de distritos y barrios</a> (renta)</li>
+          <li id="m-corte"></li>
+        </ul>
+        <p class="licencia">Origen de los datos: Ayuntamiento de Madrid, Portal de Datos Abiertos (datos.madrid.es), licencia CC BY 4.0. Los lotes de los contratos salen de notas y acuerdos municipales, de la Plataforma de Contratación del Sector Público y de la Oficina Nacional de Evaluación, enlazados en cada tabla. Esta web no es un servicio oficial del Ayuntamiento.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="pie-pagina">
+  <div class="ancho">
+    <p><strong>¿Cuánto tarda mi barrio?</strong> · Antonio González Fernández, 2026 · Código con licencia MIT.</p>
+    <p>Esta página no usa cookies ni rastreadores, y no envía a ningún sitio lo que escribes en el buscador.</p>
+  </div>
+</footer>
+
+<noscript><p class="aviso ancho">Esta página necesita JavaScript para mostrar los datos.</p></noscript>
+<script src="app.js" defer></script>
+</body>
+</html>

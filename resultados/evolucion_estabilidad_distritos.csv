@@ -1,0 +1,16 @@
+servicio,anio,correlacion_con_2026
+limpieza,2023,0.68
+limpieza,2024,0.725
+limpieza,2025,0.838
+mobiliario,2023,-0.552
+mobiliario,2024,-0.645
+mobiliario,2025,0.791
+pavimentos,2023,0.666
+pavimentos,2024,0.624
+pavimentos,2025,0.801
+recogida,2023,-0.033
+recogida,2024,0.228
+recogida,2025,0.374
+zonas_verdes,2023,-0.551
+zonas_verdes,2024,-0.074
+zonas_verdes,2025,0.245

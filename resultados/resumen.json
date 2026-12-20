@@ -1,0 +1,168 @@
+{
+  "ciudad": {
+    "n": 728999.0,
+    "pct_resuelto": 77.241,
+    "n7": 715577.0,
+    "p7": 53.548,
+    "n30": 670676.0,
+    "p30": 71.202,
+    "n90": 539742.0,
+    "p90": 76.523,
+    "mediana": 5.53,
+    "q25": 0.993,
+    "q75": 50.751
+  },
+  "barrios": {
+    "n": 131,
+    "p7_min": 35.2,
+    "p7_max": 66.7,
+    "dif7_min": -14.6,
+    "dif7_max": 6.0,
+    "dif7_desv_tipica_ponderada": 4.99,
+    "con_diferencia_clara_7": 101,
+    "correlacion_bruto_ajustado_7": 0.72,
+    "correlacion_ajustado_modelo_7": 0.999,
+    "correlacion_ajustado_modelo_30": 0.999,
+    "var_p7_bruto": 38.33,
+    "var_dif7": 22.86
+  },
+  "distritos": {
+    "p7_min": 42.5,
+    "p7_max": 61.7,
+    "dif7_min": -12.6,
+    "dif7_max": 3.9
+  },
+  "renta": {
+    "spearman_bruto_7": {
+      "rho": -0.094,
+      "p": 0.2881
+    },
+    "spearman_ajustado_7": {
+      "rho": 0.015,
+      "p": 0.862
+    },
+    "spearman_bruto_30": {
+      "rho": 0.189,
+      "p": 0.03039
+    },
+    "spearman_ajustado_30": {
+      "rho": -0.086,
+      "p": 0.3307
+    },
+    "spearman_avisos_por_1000": {
+      "rho": 0.286,
+      "p": 0.0009465
+    },
+    "barrios": 131
+  },
+  "lotes": {
+    "limpieza": {
+      "nombre": "Limpieza de los espacios públicos (6 lotes)",
+      "avisos": 161947,
+      "distritos": 21,
+      "lotes": 6,
+      "plazo7": {
+        "eta2": 0.664,
+        "p_permutacion": 0.0122,
+        "eta2_esperado_azar": 0.29,
+        "rango_distritos_pp": 26.3
+      },
+      "plazo30": {
+        "eta2": 0.726,
+        "p_permutacion": 0.0026,
+        "eta2_esperado_azar": 0.256,
+        "rango_distritos_pp": 37.4
+      }
+    },
+    "zonas_verdes": {
+      "nombre": "Conservación de zonas verdes y arbolado viario (6 lotes hasta el 31-oct-2026)",
+      "avisos": 57090,
+      "distritos": 21,
+      "lotes": 6,
+      "plazo7": {
+        "eta2": 0.93,
+        "p_permutacion": 0.0,
+        "eta2_esperado_azar": 0.246,
+        "rango_distritos_pp": 52.4
+      },
+      "plazo30": {
+        "eta2": 0.914,
+        "p_permutacion": 0.0,
+        "eta2_esperado_azar": 0.268,
+        "rango_distritos_pp": 47.2
+      }
+    },
+    "recogida": {
+      "nombre": "Recogida y transporte de residuos (3 lotes)",
+      "avisos": 313013,
+      "distritos": 21,
+      "lotes": 3,
+      "plazo7": {
+        "eta2": 0.05,
+        "p_permutacion": 0.754,
+        "eta2_esperado_azar": 0.126,
+        "rango_distritos_pp": 27.7
+      },
+      "plazo30": {
+        "eta2": 0.628,
+        "p_permutacion": 0.0002,
+        "eta2_esperado_azar": 0.109,
+        "rango_distritos_pp": 17.9
+      }
+    },
+    "pavimentos": {
+      "nombre": "Conservación de pavimentos de las vías públicas (6 lotes)",
+      "avisos": 65912,
+      "distritos": 21,
+      "lotes": 6,
+      "plazo7": {
+        "eta2": 0.907,
+        "p_permutacion": 0.0,
+        "eta2_esperado_azar": 0.298,
+        "rango_distritos_pp": 9.7
+      },
+      "plazo30": {
+        "eta2": 0.916,
+        "p_permutacion": 0.0,
+        "eta2_esperado_azar": 0.262,
+        "rango_distritos_pp": 26.6
+      }
+    },
+    "alumbrado": {
+      "nombre": "Conservación del alumbrado público (3 lotes)",
+      "avisos": 20269,
+      "distritos": 19,
+      "lotes": 3,
+      "plazo7": {
+        "eta2": 0.093,
+        "p_permutacion": 0.4792,
+        "eta2_esperado_azar": 0.118,
+        "rango_distritos_pp": 12.1
+      },
+      "plazo30": {
+        "eta2": 0.13,
+        "p_permutacion": 0.314,
+        "eta2_esperado_azar": 0.109,
+        "rango_distritos_pp": 11.8
+      }
+    },
+    "mobiliario": {
+      "nombre": "Mobiliario urbano (6 lotes)",
+      "avisos": 10970,
+      "distritos": 21,
+      "lotes": 6,
+      "plazo7": {
+        "eta2": 0.958,
+        "p_permutacion": 0.0,
+        "eta2_esperado_azar": 0.288,
+        "rango_distritos_pp": 60.3
+      },
+      "plazo30": {
+        "eta2": 0.979,
+        "p_permutacion": 0.0,
+        "eta2_esperado_azar": 0.271,
+        "rango_distritos_pp": 49.2
+      }
+    }
+  }
+}

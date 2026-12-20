@@ -1,0 +1,503 @@
+/* ¿Cuánto tarda mi barrio? — lógica de la página. Sin dependencias. */
+(function () {
+  "use strict";
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var D = { ciudad: null, barrios: [], distritos: [], mapa: null, calles: null };
+  var porCod = {}, distPorCod = {};
+  var E = { tipo: null, cod: null, plazo: 7, grupo: -1, medida: "dif", calle: null, todos: false };
+  var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  var ESCALA = ["#8f3f04", "#c8691c", "#e9a66b", "#f6dcc0", "#ecebe6", "#c9dcf0", "#8fb8e0", "#4c8cc9", "#1f5fa8"];
+  var CORTES = [-15, -10, -5, -2, 2, 5, 10, 15];
+  var SECUENCIAL = ["#eef3f9", "#cfdff0", "#a5c4e3", "#72a2d2", "#437fbd", "#1f5fa8", "#123c6c"];
+
+  /* ---------- utilidades ---------- */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function clave(s) {
+    return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/-/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function num(n, d) {
+    if (n === null || n === undefined || isNaN(n)) return "–";
+    return Number(n).toLocaleString("es-ES", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0, useGrouping: "always" });
+  }
+  function pct(n, d) { return n === null || n === undefined ? "–" : num(n, d === undefined ? 0 : d) + " %"; }
+  function signo(n, d) {
+    if (n === null || n === undefined) return "–";
+    var r = Number(n).toFixed(d === undefined ? 1 : d);
+    if (Number(r) === 0) return "0";
+    return (n > 0 ? "+" : "−") + num(Math.abs(n), d === undefined ? 1 : d);
+  }
+  function dias(d) {
+    if (d === null || d === undefined) return null;
+    if (d < 1) { var h = Math.max(1, Math.round(d * 24)); return h + (h === 1 ? " hora" : " horas"); }
+    if (d < 10) return num(d, 1) + " días";
+    return num(d, 0) + " días";
+  }
+  function fecha(iso) {
+    var p = iso.split("-");
+    return Number(p[2]) + " de " + ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][Number(p[1]) - 1] + " de " + p[0];
+  }
+  function titulo(s) {
+    var min = { de: 1, del: 1, la: 1, las: 1, los: 1, el: 1, y: 1 };
+    return String(s).toLowerCase().split(" ").map(function (w, i) {
+      return (i > 0 && min[w]) ? w : w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(" ");
+  }
+  function entidad() { return E.tipo === "d" ? distPorCod[E.cod] : E.tipo === "b" ? porCod[E.cod] : null; }
+  function campos(p) { return p === 7 ? { p: "p7", e: "e7", d: "d7", i: "d7i", s: "d7s" } : { p: "p30", e: "e30", d: "d30", i: "d30i", s: "d30s" }; }
+  function color(v) {
+    if (v === null || v === undefined) return "#d5d2ca";
+    for (var i = 0; i < CORTES.length; i++) if (v < CORTES[i]) return ESCALA[i];
+    return ESCALA[ESCALA.length - 1];
+  }
+  function colorSec(v, min, max) {
+    if (v === null || v === undefined) return "#d5d2ca";
+    var t = max > min ? (v - min) / (max - min) : 0.5;
+    return SECUENCIAL[Math.max(0, Math.min(SECUENCIAL.length - 1, Math.floor(t * SECUENCIAL.length)))];
+  }
+  /* valores de un barrio para el grupo y plazo activos: {n, p, e, d, med} */
+  function valores(b, grupo, plazo) {
+    if (grupo < 0) {
+      var c = campos(plazo);
+      return { n: b.n, p: b[c.p], e: b[c.e], d: b[c.d], i: b[c.i], s: b[c.s], med: b.med };
+    }
+    var g = b.g[grupo];
+    if (!g) return null;
+    var p = plazo === 7 ? g[1] : g[3], e = plazo === 7 ? g[2] : g[4];
+    return { n: g[0], p: p, e: e, d: (p === null || e === null) ? null : Math.round((p - e) * 10) / 10, med: g[5] };
+  }
+
+  /* ---------- carga ---------- */
+  function json(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+
+  Promise.all([json("datos/ciudad.json"), json("datos/barrios.json"), json("datos/mapa.json")]).then(function (r) {
+    D.ciudad = r[0]; D.barrios = r[1].barrios; D.distritos = r[1].distritos; D.mapa = r[2];
+    D.barrios.forEach(function (b) { porCod[b.c] = b; b.k = clave(b.nombre); });
+    D.distritos.forEach(function (d) { distPorCod[d.c] = d; d.k = clave(d.nombre); });
+    leeHash();
+    pintaCiudad();
+    preparaControles();
+    pintaTodo();
+    if (location.hash.indexOf("b=") > -1 || location.hash.indexOf("d=") > -1) { /* enlace directo: se queda donde está */ }
+  }).catch(function () {
+    $("#ficha").innerHTML = '<p class="vacio" role="alert">No se han podido cargar los datos. Recarga la página.</p>';
+  });
+
+  function cargaCalles() {
+    if (D.calles || cargaCalles.p) return cargaCalles.p;
+    cargaCalles.p = json("datos/calles.json").then(function (c) {
+      D.calles = c.map(function (x) {
+        var k = clave(x[0]);
+        return { nombre: x[0], barrios: x[1], n: x[2], p7: x.length > 3 ? x[3] : null, p30: x.length > 4 ? x[4] : null, k: k, k2: k.replace(/^\S+\s+/, "") };
+      });
+    }).catch(function () { D.calles = []; });
+    return cargaCalles.p;
+  }
+
+  /* ---------- estado en la URL ---------- */
+  function leeHash() {
+    var h = location.hash.replace(/^#/, "");
+    h.split("&").forEach(function (kv) {
+      var p = kv.split("=");
+      if (p[0] === "b" && porCod[Number(p[1])]) { E.tipo = "b"; E.cod = Number(p[1]); }
+      if (p[0] === "d" && distPorCod[Number(p[1])]) { E.tipo = "d"; E.cod = Number(p[1]); }
+      if (p[0] === "plazo" && (p[1] === "7" || p[1] === "30")) E.plazo = Number(p[1]);
+      if (p[0] === "tipo" && D.ciudad.grupos[Number(p[1])]) E.grupo = Number(p[1]);
+    });
+  }
+  function escribeHash() {
+    var p = [];
+    if (E.tipo) p.push(E.tipo + "=" + E.cod);
+    if (E.plazo !== 7) p.push("plazo=" + E.plazo);
+    if (E.grupo >= 0) p.push("tipo=" + E.grupo);
+    try { history.replaceState(null, "", p.length ? "#" + p.join("&") : location.pathname + location.search); } catch (e) { /* sin historial */ }
+  }
+
+  /* ---------- cabecera ---------- */
+  function pintaCiudad() {
+    var c = D.ciudad, m = c.meta;
+    $("#c-n").textContent = num(m.avisos);
+    $("#c-p7").textContent = pct(c.ciudad.p7);
+    $("#c-p30").textContent = pct(c.ciudad.p30);
+    $("#c-sin").textContent = pct(100 - m.pct_resuelto);
+    $("#m-universo").innerHTML = "<strong>Universo:</strong> los " + num(m.avisos) + " avisos recibidos del " + fecha(m.primera_recepcion) +
+      " al " + fecha(m.corte) + ". De ellos, " + num(m.con_resolucion) + " tienen resolución registrada y " + num(m.sin_resolucion) + " no.";
+    $("#m-subs").textContent = num(m.n_subs);
+    $("#m-corte").textContent = "Datos descargados el 20 de diciembre de 2026; último aviso, " + fecha(m.corte) + ". Población a " + m.fecha_poblacion + "; renta de " + m.anio_renta + ".";
+  }
+
+  /* ---------- controles ---------- */
+  function preparaControles() {
+    var sg = $("#sel-grupo");
+    sg.innerHTML = '<option value="-1">Todos los avisos</option>' + D.ciudad.grupos.map(function (g) {
+      return '<option value="' + g.id + '">' + esc(g.nombre) + "</option>";
+    }).join("");
+    sg.value = String(E.grupo);
+    sg.addEventListener("change", function () { E.grupo = Number(sg.value); escribeHash(); pintaMapa(); pintaRanking(); });
+    $("#sel-medida").addEventListener("change", function (e) { E.medida = e.target.value; pintaMapa(); });
+    $("#ver-lotes").addEventListener("change", pintaMapa);
+
+    var sd = $("#sel-distrito");
+    sd.innerHTML += D.distritos.map(function (d) { return '<option value="' + d.c + '">' + esc(d.nombre) + "</option>"; }).join("");
+    sd.addEventListener("change", pintaRanking);
+    $("#sel-orden").addEventListener("change", pintaRanking);
+    $("#ver-todos").addEventListener("click", function () { E.todos = !E.todos; pintaRanking(); });
+
+    document.querySelectorAll('input[name="plazo"]').forEach(function (r) {
+      r.checked = Number(r.value) === E.plazo;
+      r.addEventListener("change", function () { E.plazo = Number(r.value); escribeHash(); pintaTodo(); });
+    });
+
+    var sc = $("#sel-contrato");
+    sc.innerHTML = D.ciudad.lotes.map(function (l, i) { return '<option value="' + i + '">' + esc(l.nombre.replace(/ \(.*/, "")) + "</option>"; }).join("");
+    sc.value = "1";
+    sc.addEventListener("change", pintaLotes);
+
+    $("#ejemplos").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-b]");
+      if (b) elige("b", Number(b.getAttribute("data-b")), null, true);
+    });
+    preparaBuscador();
+  }
+
+  /* ---------- buscador ---------- */
+  function preparaBuscador() {
+    var q = $("#q"), ul = $("#sugerencias"), activos = [], idx = -1;
+
+    function cierra() { ul.hidden = true; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); idx = -1; }
+    function marca(i) {
+      idx = i;
+      Array.prototype.forEach.call(ul.children, function (li, j) { li.setAttribute("aria-selected", j === i ? "true" : "false"); });
+      if (i >= 0 && ul.children[i]) { q.setAttribute("aria-activedescendant", ul.children[i].id); ul.children[i].scrollIntoView({ block: "nearest" }); }
+    }
+    function busca() {
+      var t = clave(q.value);
+      if (t.length < 2) { cierra(); return; }
+      var res = [];
+      D.barrios.forEach(function (b) { var p = b.k.indexOf(t); if (p > -1) res.push({ tipo: "b", cod: b.c, nombre: b.nombre, sub: "Barrio · " + distPorCod[b.d].nombre, o: p === 0 ? 0 : 2 }); });
+      D.distritos.forEach(function (d) { var p = d.k.indexOf(t); if (p > -1) res.push({ tipo: "d", cod: d.c, nombre: d.nombre, sub: "Distrito", o: p === 0 ? 1 : 3 }); });
+      res.sort(function (a, b) { return a.o - b.o; });
+      res = res.slice(0, 5);
+      if (D.calles) {
+        var cs = [];
+        for (var i = 0; i < D.calles.length && cs.length < 40; i++) {
+          var c = D.calles[i];
+          var p2 = c.k2.indexOf(t), p1 = c.k.indexOf(t);
+          if (p2 === 0 || p1 === 0) cs.push({ c: c, o: 0 }); else if (p1 > -1) cs.push({ c: c, o: 1 });
+        }
+        cs.sort(function (a, b) { return a.o - b.o || b.c.n - a.c.n; });
+        cs.slice(0, 8 - Math.min(res.length, 3)).forEach(function (x) {
+          var b = porCod[x.c.barrios[0][0]];
+          res.push({ tipo: "c", calle: x.c, nombre: titulo(x.c.nombre), sub: "Calle · " + (x.c.barrios.length > 1 ? x.c.barrios.length + " barrios" : (b ? b.nombre : "")) });
+        });
+      }
+      activos = res.slice(0, 9);
+      if (!activos.length) {
+        ul.innerHTML = '<li class="nada" role="option" aria-selected="false" aria-disabled="true" id="sug-0">' + (D.calles ? "Sin resultados. Prueba con el nombre del barrio." : "Buscando calles…") + "</li>";
+      } else {
+        ul.innerHTML = activos.map(function (r, i) {
+          return '<li role="option" id="sug-' + i + '" aria-selected="false"><span>' + esc(r.nombre) + '</span><span class="tipo">' + esc(r.sub) + "</span></li>";
+        }).join("");
+      }
+      ul.hidden = false; q.setAttribute("aria-expanded", "true"); idx = -1;
+    }
+    function toma(i) {
+      var r = activos[i];
+      if (!r) return;
+      q.value = r.nombre; cierra();
+      if (r.tipo === "c") elige("b", r.calle.barrios[0][0], r.calle, true);
+      else elige(r.tipo, r.cod, null, true);
+    }
+    q.addEventListener("focus", function () { cargaCalles().then(function () { if (document.activeElement === q && q.value) busca(); }); });
+    q.addEventListener("input", function () { cargaCalles().then(function () { if (document.activeElement === q) busca(); }); busca(); });
+    q.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); if (ul.hidden) busca(); if (activos.length) marca((idx + 1) % activos.length); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); if (activos.length) marca((idx - 1 + activos.length) % activos.length); }
+      else if (e.key === "Enter") { if (!ul.hidden && activos.length) { e.preventDefault(); toma(idx < 0 ? 0 : idx); } }
+      else if (e.key === "Escape") cierra();
+    });
+    ul.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    ul.addEventListener("click", function (e) {
+      var li = e.target.closest("li[role=option]");
+      if (li && !li.classList.contains("nada")) toma(Number(li.id.replace("sug-", "")));
+    });
+    q.addEventListener("blur", function () { setTimeout(cierra, 120); });
+  }
+
+  function elige(tipo, cod, calle, mueve) {
+    E.tipo = tipo; E.cod = cod; E.calle = calle || null;
+    escribeHash();
+    pintaFicha(); marcaMapa(); pintaRanking(); pintaInfoMapa(cod, tipo);
+    if (mueve) {
+      var s = $("#barrio");
+      s.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      var h = $("#ficha h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+    }
+  }
+
+  function pintaTodo() { pintaFicha(); pintaMapa(); pintaRanking(); pintaRenta(); pintaLotes(); }
+
+  /* ---------- ficha ---------- */
+  function sello(v) {
+    if (!v || v.d === null) return "";
+    var claro = v.i !== undefined ? (v.i > 0 || v.s < 0) : true;
+    if (claro && v.d >= 2) return '<span class="sello mas">Por encima de lo esperado</span>';
+    if (claro && v.d <= -2) return '<span class="sello menos">Por debajo de lo esperado</span>';
+    return '<span class="sello igual">Parecido a lo esperado</span>';
+  }
+
+  function pintaFicha() {
+    var b = entidad(), caja = $("#ficha");
+    if (!b) { caja.innerHTML = '<p class="vacio">Busca tu calle o tu barrio arriba, o tócalo en el mapa.</p>'; return; }
+    var C = D.ciudad, P = E.plazo, v = valores(b, -1, P), cp = P === 7 ? C.ciudad.p7 : C.ciudad.p30;
+    var esBarrio = E.tipo === "b";
+    var h = '<article class="ficha"><div class="ficha-cab"><div><h3>' + esc(b.nombre) + "</h3>";
+    if (esBarrio) h += '<p class="ficha-sub">Barrio del distrito de <button type="button" data-d="' + b.d + '">' + esc(distPorCod[b.d].nombre) + "</button> · " + num(b.pob) + " habitantes</p>";
+    else h += '<p class="ficha-sub">Distrito · ' + num(b.pob) + " habitantes</p>";
+    h += "</div>" + sello(v) + "</div>";
+
+    if (E.calle && esBarrio) {
+      var ca = E.calle;
+      h += '<div class="calle-nota"><strong>' + esc(titulo(ca.nombre)) + "</strong>: " + num(ca.n) + " avisos en 2026";
+      if (ca.p7 !== null) h += "; el " + pct(P === 7 ? ca.p7 : ca.p30) + " resueltos en " + P + " días";
+      else h += " (pocos para dar cifras de la calle)";
+      h += ".";
+      if (ca.barrios.length > 1) {
+        h += '<div class="chips">Pasa por varios barrios: ' + ca.barrios.map(function (x) {
+          var bb = porCod[x[0]];
+          return bb ? '<button type="button" class="chip" data-chip="' + x[0] + '" aria-pressed="' + (x[0] === b.c) + '">' + esc(bb.nombre) + "</button>" : "";
+        }).join("") + "</div>";
+      }
+      h += "</div>";
+    }
+
+    h += '<div class="tres">';
+    h += '<div class="dato"><p class="etq">Resueltos en ' + P + ' días</p><p class="valor">' + pct(v.p) + '</p><p class="comp">Madrid: ' + pct(cp) + " · esperado aquí: " + pct(v.e) + "</p></div>";
+    h += '<div class="dato"><p class="etq">La mitad se resuelve en</p><p class="valor">' + (dias(b.med) || "–") + '</p><p class="comp">Madrid: ' + dias(C.ciudad.mediana) + "</p></div>";
+    h += '<div class="dato"><p class="etq">Avisos en 2026</p><p class="valor">' + num(b.n) + '</p><p class="comp">' + num(b.x1000) + " por cada 1.000 vecinos</p></div>";
+    h += "</div>";
+
+    var dif = v.d, txt;
+    if (Math.abs(dif) < 0.05) txt = "justo lo que cabría esperar";
+    else txt = "<strong>" + num(Math.abs(dif), 1) + " puntos " + (dif > 0 ? "más" : "menos") + "</strong> de lo que cabría esperar";
+    h += '<p class="frase">De cada 100 avisos de ' + esc(b.nombre) + ", " + num(v.p) + " tienen resolución en " + P + " días o menos. Por el tipo de avisos que se dan aquí, lo esperado sería " + num(v.e) + ": es " + txt +
+      ' <span class="peq-in">(margen de error: de ' + signo(v.i) + " a " + signo(v.s) + ")</span>.</p>";
+
+    /* tabla por tipo de aviso */
+    h += '<h4 class="subtitulo">Por tipo de aviso</h4>';
+    h += '<p class="clave"><span><i></i>' + esc(b.nombre) + '</span><span><i class="ref"></i>Madrid</span><span>% resueltos en ' + P + " días</span></p>";
+    h += '<div class="tabla-caja"><table class="tabla-tipos"><caption class="oculto">Avisos de ' + esc(b.nombre) + ' por tipo, comparados con Madrid</caption><thead><tr><th scope="col">Tipo de aviso</th><th scope="col" class="num">Avisos</th><th scope="col">Resueltos en ' + P + ' días</th><th scope="col" class="num cat-med">La mitad, en</th></tr></thead><tbody>';
+    var filas = 0;
+    C.grupos.forEach(function (g) {
+      var x = valores(b, g.id, P);
+      if (!x) return;
+      filas++;
+      var cg = P === 7 ? g.p7 : g.p30;
+      h += '<tr><th scope="row">' + esc(g.nombre) + (g.poco_registro ? ' <span class="marca-reg" title="En toda Madrid, menos de la mitad de estos avisos tiene resolución registrada a los 90 días">cierre poco registrado</span>' : "") + "</th>";
+      h += '<td class="num">' + num(x.n) + "</td>";
+      h += '<td class="barras"><div class="barra-fila"><div class="barra"><i style="width:' + Math.max(0.5, x.p) + '%"></i></div><span>' + pct(x.p) + "</span></div>" +
+        '<div class="barra-fila ref"><div class="barra ref"><i style="width:' + Math.max(0.5, cg) + '%"></i></div><span>' + pct(cg) + "</span></div></td>";
+      h += '<td class="num cat-med">' + (dias(x.med) || "sin llegar a la mitad") + '<span class="peq">Madrid: ' + (dias(g.mediana) || "sin llegar") + "</span></td></tr>";
+    });
+    h += "</tbody></table></div>";
+    if (filas < C.grupos.length) h += '<p class="pie">No se muestran los tipos con menos de ' + C.meta.min_grupo + " avisos.</p>";
+
+    /* evolución */
+    h += '<h4 class="subtitulo">Evolución</h4><div class="graficos">';
+    h += '<figure class="grafico" style="margin:0">' + lineas(b.m, C.ciudad.m, MESES, b.nombre, "Resueltos en 7 días, por mes de 2026") + '<figcaption class="pie">% de avisos resueltos en 7 días según el mes en que se recibieron (2026).</figcaption></figure>';
+    h += '<figure class="grafico" style="margin:0">' + lineas(b.a[0], C.ciudad.a[0], C.meta.anios.map(String), b.nombre, "Resueltos en 30 días, por año") + '<figcaption class="pie">% resueltos en 30 días, avisos recibidos de enero a octubre de cada año.</figcaption></figure>';
+    h += "</div>";
+
+    /* quién presta el servicio */
+    var dc = esBarrio ? b.d : b.c;
+    h += '<h4 class="subtitulo">Quién presta cada servicio en ' + esc(distPorCod[dc].nombre) + '</h4><ul class="quien">';
+    C.lotes.forEach(function (l) {
+      var x = l.distritos[dc];
+      if (!x) return;
+      var lote = l.lotes.filter(function (z) { return z.lote === x[0]; })[0];
+      h += '<li><span class="serv">' + esc(l.nombre.replace(/ \(.*/, "")) + '</span><span class="emp">Lote ' + esc(x[0]) + " · " + esc(lote.empresa) + '</span><span class="res">En este distrito, <span class="' + (x[1] >= 0 ? "pos" : "neg") + '">' + signo(x[1]) + " puntos</span> respecto a lo esperado en 30 días</span></li>";
+    });
+    h += '</ul><p class="pie">Lotes de los contratos municipales vigentes en 2026. Que una cifra siga a un lote no prueba que la causa sea la empresa: mira «¿De qué depende?».</p>';
+    h += "</article>";
+    caja.innerHTML = h;
+
+    caja.querySelectorAll("[data-d]").forEach(function (x) { x.addEventListener("click", function () { elige("d", Number(x.getAttribute("data-d")), null, false); }); });
+    caja.querySelectorAll("[data-chip]").forEach(function (x) { x.addEventListener("click", function () { elige("b", Number(x.getAttribute("data-chip")), E.calle, false); }); });
+  }
+
+  /* gráfico de dos líneas (barrio y Madrid) */
+  function lineas(serie, ref, etiquetas, nombre, tit) {
+    var W = 480, H = 210, ml = 34, mr = 12, mt = 26, mb = 26, n = etiquetas.length;
+    var todos = serie.concat(ref).filter(function (v) { return v !== null && v !== undefined; });
+    var lo = Math.max(0, Math.floor((Math.min.apply(null, todos) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max.apply(null, todos) + 5) / 10) * 10);
+    if (hi - lo < 20) { hi = Math.min(100, lo + 20); }
+    function X(i) { return ml + (W - ml - mr) * (n === 1 ? 0.5 : i / (n - 1)); }
+    function Y(v) { return mt + (H - mt - mb) * (1 - (v - lo) / (hi - lo)); }
+    function camino(s) {
+      var d = "", abierto = false;
+      s.forEach(function (v, i) { if (v === null || v === undefined) { abierto = false; return; } d += (abierto ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); abierto = true; });
+      return d;
+    }
+    var desc = tit + ". " + nombre + ": " + serie.map(function (v, i) { return etiquetas[i] + " " + (v === null ? "sin dato" : num(v) + " %"); }).join(", ") + ". Madrid: " + ref.map(function (v, i) { return etiquetas[i] + " " + num(v) + " %"; }).join(", ") + ".";
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(desc) + '">';
+    for (var g = lo; g <= hi; g += (hi - lo) / 2) {
+      s += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(g) + '" y2="' + Y(g) + '" stroke="#d9d5cb" stroke-width="1"/><text x="' + (ml - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end" font-size="11" fill="#5b6578">' + Math.round(g) + "</text>";
+    }
+    etiquetas.forEach(function (e, i) {
+      if (n > 8 && i % 2 === 1) return;
+      s += '<text x="' + X(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#5b6578">' + esc(e) + "</text>";
+    });
+    s += '<path d="' + camino(ref) + '" fill="none" stroke="#8a93a6" stroke-width="2" stroke-dasharray="5 4"/>';
+    s += '<path d="' + camino(serie) + '" fill="none" stroke="#14213d" stroke-width="2.6" stroke-linejoin="round"/>';
+    serie.forEach(function (v, i) { if (v !== null && v !== undefined) s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="3" fill="#14213d"/>'; });
+    s += '<g font-size="11.5"><line x1="' + ml + '" x2="' + (ml + 22) + '" y1="11" y2="11" stroke="#14213d" stroke-width="2.6"/><text x="' + (ml + 27) + '" y="15" fill="#14213d">' + esc(nombre.length > 26 ? nombre.slice(0, 25) + "…" : nombre) + "</text>" +
+      '<line x1="' + (W - 92) + '" x2="' + (W - 70) + '" y1="11" y2="11" stroke="#8a93a6" stroke-width="2" stroke-dasharray="5 4"/><text x="' + (W - 65) + '" y="15" fill="#5b6578">Madrid</text></g>';
+    return s + "</svg>";
+  }
+
+  /* ---------- mapa ---------- */
+  function contratoDeGrupo() {
+    if (E.grupo < 0) return null;
+    var nombre = D.ciudad.grupos[E.grupo].nombre;
+    return D.ciudad.lotes.filter(function (l) { return l.grupos.indexOf(nombre) > -1; })[0] || null;
+  }
+
+  function pintaMapa() {
+    var M = D.mapa, P = E.plazo, vals = {}, min = Infinity, max = -Infinity;
+    D.barrios.forEach(function (b) {
+      var v = valores(b, E.grupo, P);
+      vals[b.c] = v;
+      if (v && v.p !== null) { min = Math.min(min, v.p); max = Math.max(max, v.p); }
+    });
+    var gnom = E.grupo < 0 ? "todos los avisos" : D.ciudad.grupos[E.grupo].nombre.toLowerCase();
+    var s = '<svg viewBox="-6 -6 ' + (M.ancho + 12) + " " + (M.alto + 12) + '" role="img" aria-label="Mapa de los barrios de Madrid coloreado según ' + (E.medida === "dif" ? "la diferencia con lo esperado" : "el porcentaje resuelto") + " en " + P + " días, " + esc(gnom) + '. Los mismos datos están en la tabla del ranking."><g>';
+    D.barrios.forEach(function (b) {
+      var v = vals[b.c], f = (!v || v.p === null) ? "url(#sin-dato)" : E.medida === "dif" ? color(v.d) : colorSec(v.p, min, max);
+      s += '<path class="b' + (E.tipo === "b" && E.cod === b.c ? " sel" : "") + '" data-c="' + b.c + '" d="' + M.barrios[b.c] + '" fill="' + f + '"><title>' + esc(b.nombre) + (v ? ": " + pct(v.p) + " en " + P + " días (" + signo(v.d) + " sobre lo esperado)" : ": pocos avisos") + "</title></path>";
+    });
+    s += "</g>";
+    var con = contratoDeGrupo(), lotes = $("#ver-lotes").checked && con;
+    M.bordes.forEach(function (x) {
+      var esLote = lotes && con.distritos[x[0]] && con.distritos[x[1]] && con.distritos[x[0]][0] !== con.distritos[x[1]][0];
+      s += '<path class="' + (esLote ? "lim-l" : "lim-d") + '" d="' + x[2] + '"/>';
+    });
+    s += "</svg>";
+    $("#mapa-svg").innerHTML = s;
+    var sel = $("#mapa-svg path.sel"); if (sel) sel.parentNode.appendChild(sel);
+
+    var svg = $("#mapa-svg svg");
+    svg.addEventListener("click", function (e) { var p = e.target.closest("path.b"); if (p) elige("b", Number(p.getAttribute("data-c")), null, false); });
+    svg.addEventListener("mouseover", function (e) { var p = e.target.closest("path.b"); if (p) pintaInfoMapa(Number(p.getAttribute("data-c")), "b"); });
+
+    var ley = "";
+    if (E.medida === "dif") {
+      ley = "<span>Menos de lo esperado</span><span class=\"escala\" aria-hidden=\"true\">" + ESCALA.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + "</span><span>Más</span><span>(cortes: ±2, ±5, ±10 y ±15 puntos)</span>";
+    } else {
+      ley = "<span>" + pct(min) + '</span><span class="escala" aria-hidden="true">' + SECUENCIAL.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + "</span><span>" + pct(max) + "</span>";
+    }
+    ley += '<span class="sin"><i></i>Menos de ' + D.ciudad.meta.min_grupo + " avisos</span>";
+    $("#leyenda").innerHTML = ley;
+    $("#mapa-pie").textContent = "Avisos de 2026 (" + gnom + "), resueltos en " + P + " días. " + (con ? (lotes ? "La línea gruesa separa los lotes del contrato de " + con.nombre.replace(/ \(.*/, "").toLowerCase() + "." : "") : (E.grupo < 0 ? "Elige un tipo de aviso para ver los límites de los lotes de su contrato." : ""));
+    $("#ver-lotes").disabled = !con;
+
+    var ml = "";
+    if (con) {
+      ml = '<div class="caja"><h3>' + esc(con.nombre.replace(/ \(.*/, "")) + '</h3><p class="mini">' + con.lotes.length + " lotes. Diferencia con lo esperado en 30 días:</p><table><thead><tr><th scope=\"col\">Lote</th><th scope=\"col\">Empresa</th><th scope=\"col\" class=\"num\">Dif.</th></tr></thead><tbody>" +
+        con.lotes.map(function (l) { return "<tr><td>" + esc(l.lote) + "</td><td>" + esc(l.empresa) + '</td><td class="num ' + (l.dif >= 0 ? "pos" : "neg") + '">' + signo(l.dif) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    }
+    $("#mapa-lotes").innerHTML = ml;
+    pintaInfoMapa(E.cod, E.tipo);
+  }
+  function marcaMapa() {
+    var a = $("#mapa-svg path.sel"); if (a) a.classList.remove("sel");
+    if (E.tipo === "b") { var p = $('#mapa-svg path.b[data-c="' + E.cod + '"]'); if (p) { p.classList.add("sel"); p.parentNode.appendChild(p); } }
+  }
+  function pintaInfoMapa(cod, tipo) {
+    var b = tipo === "b" ? porCod[cod] : null, caja = $("#mapa-info");
+    if (!b) return;
+    var v = valores(b, E.grupo, E.plazo), g = E.grupo < 0 ? "Todos los avisos" : D.ciudad.grupos[E.grupo].nombre;
+    var h = '<div class="caja"><h3>' + esc(b.nombre) + '</h3><p class="mini">' + esc(distPorCod[b.d].nombre) + " · " + esc(g) + "</p>";
+    if (!v) h += '<p class="mini">Menos de ' + D.ciudad.meta.min_grupo + " avisos de este tipo: no se dan cifras.</p>";
+    else h += '<p class="mini"><strong>' + pct(v.p) + "</strong> resueltos en " + E.plazo + " días (" + num(v.n) + " avisos). Esperado: " + pct(v.e) + '. Diferencia: <span class="' + (v.d >= 0 ? "pos" : "neg") + '">' + signo(v.d) + " puntos</span>.</p>";
+    h += '<button type="button" class="boton" id="ir-ficha">Ver la ficha completa</button></div>';
+    caja.innerHTML = h;
+    $("#ir-ficha").addEventListener("click", function () { elige("b", b.c, null, true); });
+  }
+
+  /* ---------- ranking ---------- */
+  function difSvg(v) {
+    var W = 120, H = 18, R = 20, x0 = W / 2;
+    function X(d) { return x0 + Math.max(-R, Math.min(R, d)) / R * (W / 2 - 3); }
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true" preserveAspectRatio="none"><line x1="' + x0 + '" x2="' + x0 + '" y1="1" y2="' + (H - 1) + '" stroke="#5b6578" stroke-width="1"/>';
+    var a = Math.min(x0, X(v.d)), w = Math.abs(X(v.d) - x0);
+    s += '<rect x="' + a.toFixed(1) + '" y="5" width="' + Math.max(1, w).toFixed(1) + '" height="8" fill="' + (v.d >= 0 ? "#1f5fa8" : "#b4530a") + '"/>';
+    if (v.i !== undefined && v.i !== null) s += '<line x1="' + X(v.i).toFixed(1) + '" x2="' + X(v.s).toFixed(1) + '" y1="9" y2="9" stroke="#14213d" stroke-width="1.6"/>';
+    return s + "</svg>";
+  }
+  function pintaRanking() {
+    var P = E.plazo, dsel = Number($("#sel-distrito").value), orden = $("#sel-orden").value;
+    var filas = D.barrios.map(function (b) { return { b: b, v: valores(b, E.grupo, P) }; }).filter(function (x) { return x.v && x.v.p !== null; });
+    filas.sort(function (a, b) { return b.v.d - a.v.d; });
+    filas.forEach(function (x, i) { x.pos = i + 1; });
+    var total = filas.length;
+    if (dsel) filas = filas.filter(function (x) { return x.b.d === dsel; });
+    if (orden === "pct") filas.sort(function (a, b) { return b.v.p - a.v.p; });
+    else if (orden === "n") filas.sort(function (a, b) { return b.v.n - a.v.n; });
+    else if (orden === "nombre") filas.sort(function (a, b) { return a.b.nombre.localeCompare(b.b.nombre, "es"); });
+    var verTodos = E.todos || dsel || orden === "nombre";
+    var mostrar = filas;
+    if (!verTodos && filas.length > 20) {
+      mostrar = filas.slice(0, 10).concat(filas.slice(-10));
+      var act = E.tipo === "b" ? filas.filter(function (x) { return x.b.c === E.cod; })[0] : null;
+      if (act && mostrar.indexOf(act) < 0) { mostrar = filas.slice(0, 10).concat([act], filas.slice(-10)); }
+    }
+    var h = "";
+    mostrar.forEach(function (x, i) {
+      if (!verTodos && filas.length > 20 && i > 0 && filas.indexOf(x) - filas.indexOf(mostrar[i - 1]) > 1) h += '<tr class="corte"><td colspan="6" class="pie">…</td></tr>';
+      var es = E.tipo === "b" && E.cod === x.b.c;
+      h += "<tr" + (es ? ' class="actual"' : "") + '><td class="num">' + x.pos + '</td><td class="nombre"><button type="button" data-b="' + x.b.c + '">' + esc(x.b.nombre) + '</button><span class="peq">' + esc(distPorCod[x.b.d].nombre) + "</span></td>" +
+        '<td class="num col-n">' + num(x.v.n) + '</td><td class="num">' + pct(x.v.p) + '</td><td class="num col-esp">' + pct(x.v.e) + '</td><td><div class="difbar"><span class="num ' + (x.v.d >= 0 ? "pos" : "neg") + '">' + signo(x.v.d) + "</span>" + difSvg(x.v) + "</div></td></tr>";
+    });
+    $("#tabla-ranking tbody").innerHTML = h;
+    $("#tabla-ranking tbody").querySelectorAll("button[data-b]").forEach(function (x) { x.addEventListener("click", function () { elige("b", Number(x.getAttribute("data-b")), null, true); }); });
+    var g = E.grupo < 0 ? "todos los avisos" : D.ciudad.grupos[E.grupo].nombre.toLowerCase();
+    $("#ranking-nota").textContent = "Posición entre los " + total + " barrios con datos según la diferencia entre el porcentaje resuelto en " + P + " días y el esperado por su mezcla de avisos (" + g + "). " + (E.grupo < 0 ? "La raya fina es el margen de error." : "El tipo de aviso se cambia en el mapa.");
+    var bt = $("#ver-todos");
+    bt.hidden = !!(dsel || orden === "nombre" || filas.length <= 20);
+    bt.textContent = E.todos ? "Ver solo los 10 primeros y los 10 últimos" : "Ver los " + filas.length + " barrios";
+  }
+
+  /* ---------- ¿de qué depende? ---------- */
+  function pintaRenta() {
+    var R = D.ciudad.renta, P = E.plazo, k = P === 7 ? "dif7" : "dif30", rho = P === 7 ? R.rho7 : R.rho30;
+    $("#renta-texto").innerHTML = "Agrupando los 131 barrios en cuatro tramos de renta, la diferencia con lo esperado en " + P + " días apenas cambia: va de " +
+      signo(Math.min.apply(null, R.cuartiles.map(function (c) { return c[k]; }))) + " a " + signo(Math.max.apply(null, R.cuartiles.map(function (c) { return c[k]; }))) +
+      " puntos. La correlación entre renta y diferencia es prácticamente nula (ρ de Spearman = " + num(rho.rho, 2) + "). Lo que sí cambia es cuánto se avisa: " +
+      num(R.cuartiles[0].x1000) + " avisos por 1.000 vecinos en el tramo de renta más baja frente a " + num(R.cuartiles[3].x1000) + " en el más alto.";
+    var h = '<table><caption class="oculto">Diferencia con lo esperado por tramo de renta</caption><thead><tr><th scope="col">Tramo de renta por persona</th><th scope="col" class="num">Resueltos</th><th scope="col">Diferencia</th></tr></thead><tbody>';
+    R.cuartiles.forEach(function (c, i) {
+      h += '<tr><th scope="row">' + ["Más baja", "Media-baja", "Media-alta", "Más alta"][i] + '<span class="peq">media: ' + num(c.renta) + " €</span></th><td class=\"num\">" + pct(P === 7 ? c.p7 : c.p30) + '</td><td><div class="difbar"><span class="num ' + (c[k] >= 0 ? "pos" : "neg") + '">' + signo(c[k]) + "</span>" + difSvg({ d: c[k] }) + "</div></td></tr>";
+    });
+    $("#renta-grafico").innerHTML = h + "</tbody></table><p class=\"fuente\">Renta media disponible por persona (" + D.ciudad.meta.anio_renta + "), Panel de indicadores de distritos y barrios.</p>";
+  }
+
+  function pintaLotes() {
+    var l = D.ciudad.lotes[Number($("#sel-contrato").value)];
+    var nd = function (ids) { return ids.map(function (i) { return distPorCod[i].nombre; }).join(", "); };
+    var h = '<div class="tabla-caja"><table><caption class="oculto">Lotes del contrato de ' + esc(l.nombre) + '</caption><thead><tr><th scope="col">Lote y empresa</th><th scope="col" class="num">Resueltos en 30 días</th><th scope="col">Diferencia</th></tr></thead><tbody>';
+    l.lotes.forEach(function (x) {
+      h += '<tr><th scope="row">Lote ' + esc(x.lote) + " · " + esc(x.empresa) + '<span class="peq">' + esc(nd(x.distritos)) + '</span></th><td class="num">' + pct(x.pct) + '<span class="peq">esperado: ' + pct(x.esp) + '</span></td><td><div class="difbar"><span class="num ' + (x.dif >= 0 ? "pos" : "neg") + '">' + signo(x.dif) + "</span>" + difSvg({ d: x.dif }) + "</div></td></tr>";
+    });
+    h += "</tbody></table></div>";
+    var e = Math.round(l.eta2 * 100);
+    h += '<p style="margin-top:.8rem">El lote explica el <strong>' + e + " %</strong> de las diferencias entre distritos en este servicio" + (l.p < 0.05 ? "" : " (no se distingue del azar)") + ".";
+    if (l.fronteras) h += " Entre barrios vecinos de distritos distintos, la diferencia media es de <strong>" + num(l.fronteras.distinto_lote, 1) + " puntos</strong> si los separa un límite de lote y de " + num(l.fronteras.mismo_lote, 1) + " si están en el mismo lote.";
+    h += "</p>";
+    h += '<p class="fuente">' + esc(l.vigencia) + ' <a href="' + esc(l.fuente.replace(/^.*?(https?:)/, "$1")) + '">' + esc(l.fuente.replace(/:\s*https?:.*$/, "")) + "</a></p>";
+    $("#lotes-tabla").innerHTML = h;
+  }
+})();

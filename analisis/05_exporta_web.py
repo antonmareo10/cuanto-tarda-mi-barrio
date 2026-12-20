@@ -129,6 +129,7 @@ def main() -> None:
         f = fr[fr.servicio == cid].set_index("pares")
         item = {
             "id": cid, "nombre": c["nombre"], "vigencia": c["vigencia"], "fuente": c["fuente"], "grupos": c["grupos"],
+            "hasta": c.get("hasta"),
             "eta2": R["lotes"][cid]["plazo30"]["eta2"], "p": R["lotes"][cid]["plazo30"]["p_permutacion"],
             "avisos": R["lotes"][cid]["avisos"],
             "lotes": [{"lote": r.lote, "distritos": c["lotes"][r.lote]["distritos"], "n": int(r.n),
@@ -162,7 +163,8 @@ def main() -> None:
             "fecha_poblacion": refmeta["fecha_poblacion"], "anio_renta": refmeta["anio_renta"],
             "n_subs": int(m["sub"].nunique()), "comparables": enlace["avisos_comparables"],
             "fuera": enlace["avisos_fuera_de_comparacion"], "n_subs_fuera": enlace["subcategorias_fuera_de_comparacion"],
-            "umbral": umbral, "min_grupo": MIN_GRUPO, "min_calle": MIN_CALLE, "anios": anios,
+            "umbral": umbral,
+            "fecha_descarga": __import__("datetime").date.fromtimestamp((CRUDOS / "r2026.csv").stat().st_mtime).isoformat(), "min_grupo": MIN_GRUPO, "min_calle": MIN_CALLE, "anios": anios,
         },
         "ciudad": {"n": int(R["ciudad"]["n"]), "p7": r1(R["ciudad"]["p7"]), "p30": r1(R["ciudad"]["p30"]),
                    "p90": r1(R["ciudad"]["p90"]), "mediana": r1(R["ciudad"]["mediana"]),
@@ -189,10 +191,17 @@ def main() -> None:
     of["k"] = (of.VIA_CLASE + " " + of.VIA_NOMBRE).map(clave)
     unico = of.groupby("k").filter(lambda t: len(t) == 1).set_index("k")
     MINUS = {"de", "del", "la", "las", "los", "el", "y", "a", "al", "en"}
+    ROMANOS = {"ii", "iii", "iv", "vi", "vii", "viii", "ix", "xi", "xii", "xiii", "xiv", "xv", "xxiii"}
 
     def tit(t):
         ps = t.lower().split()
-        return " ".join(w if (i > 0 and w in MINUS) else w[:1].upper() + w[1:] for i, w in enumerate(ps))
+        def una(i, w):
+            if i > 0 and w in MINUS:
+                return w
+            if w in ROMANOS:
+                return w.upper()
+            return "'".join(x[:1].upper() + x[1:] for x in w.split("'"))
+        return " ".join(una(i, w) for i, w in enumerate(ps))
 
     def oficial(k):
         if k in unico.index:

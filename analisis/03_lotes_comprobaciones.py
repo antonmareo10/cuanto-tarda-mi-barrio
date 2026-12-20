@@ -111,28 +111,34 @@ def main() -> None:
     # --- 3. Fronteras por pares de distritos vecinos ---------------------------
     # Cada barrio entra en varios pares, así que la prueba anterior exagera. Aquí la unidad es el
     # par de distritos que se tocan: diferencia media entre sus barrios vecinos.
+    # Se hace dos veces: con los avisos comparables y, como prueba de sensibilidad, con todos.
+    todos_los_avisos = pd.read_parquet(TRABAJO / "avisos_2026.parquet")
     filas = []
-    for cid in ("limpieza", "zonas_verdes", "mobiliario", "pavimentos", "recogida"):
-        a = m[m.grupo.isin(C[cid]["grupos"])]
-        if "hasta" in C[cid]:
-            a = a[a.recibido <= pd.Timestamp(C[cid]["hasta"]) + pd.Timedelta(days=1)]
-        g = dif_por(a, "barrio")
-        g = g[g.n >= 50]
-        p = part[cid]
-        pares = defaultdict(list)
-        for x, y in vecinos:
-            if x in g.index and y in g.index and x // 100 != y // 100:
-                pares[tuple(sorted((x // 100, y // 100)))].append(abs(g.dif[x] - g.dif[y]))
-        val = {k: float(np.mean(v)) for k, v in pares.items()}
-        ml = np.array([v for (d1, d2), v in val.items() if p[d1] == p[d2]])
-        dl = np.array([v for (d1, d2), v in val.items() if p[d1] != p[d2]])
-        obs = dl.mean() - ml.mean()
-        todo = np.concatenate([ml, dl])
-        perm = np.array([(lambda z: z[len(ml):].mean() - z[: len(ml)].mean())(RNG.permutation(todo)) for _ in range(20000)])
-        filas.append({"servicio": cid, "pares_distritos_mismo_lote": len(ml), "pares_distritos_distinto_lote": len(dl),
-                      "dif_mismo_lote_pp": round(float(ml.mean()), 1), "dif_distinto_lote_pp": round(float(dl.mean()), 1),
-                      "p_permutacion": round(float((perm >= obs).mean()), 4)})
+    for universo, mm in (("comparables", m), ("todos los avisos", todos_los_avisos)):
+      for cid in ("limpieza", "zonas_verdes", "mobiliario", "pavimentos", "recogida"):
+          a = mm[mm.grupo.isin(C[cid]["grupos"])]
+          if "hasta" in C[cid]:
+              a = a[a.recibido <= pd.Timestamp(C[cid]["hasta"]) + pd.Timedelta(days=1)]
+          g = dif_por(a, "barrio")
+          g = g[g.n >= 50]
+          p = part[cid]
+          pares = defaultdict(list)
+          for x, y in vecinos:
+              if x in g.index and y in g.index and x // 100 != y // 100:
+                  pares[tuple(sorted((x // 100, y // 100)))].append(abs(g.dif[x] - g.dif[y]))
+          val = {k: float(np.mean(v)) for k, v in pares.items()}
+          ml = np.array([v for (d1, d2), v in val.items() if p[d1] == p[d2]])
+          dl = np.array([v for (d1, d2), v in val.items() if p[d1] != p[d2]])
+          obs = dl.mean() - ml.mean()
+          todo = np.concatenate([ml, dl])
+          perm = np.array([(lambda z: z[len(ml):].mean() - z[: len(ml)].mean())(RNG.permutation(todo)) for _ in range(20000)])
+          filas.append({"universo": universo, "servicio": cid, "barrios_con_50_avisos": int(len(g)),
+                        "pares_distritos_mismo_lote": len(ml), "pares_distritos_distinto_lote": len(dl),
+                        "dif_mismo_lote_pp": round(float(ml.mean()), 1), "dif_distinto_lote_pp": round(float(dl.mean()), 1),
+                        "p_permutacion": round(float((perm >= obs).mean()), 4)})
     f = pd.DataFrame(filas)
+    f[f.universo != "comparables"].drop(columns="universo").to_csv(RESULTADOS / "lotes_fronteras_distritos_todos_los_avisos.csv", index=False)
+    f = f[f.universo == "comparables"].drop(columns="universo")
     f.to_csv(RESULTADOS / "lotes_fronteras_distritos.csv", index=False)
     print(f.to_string())
 

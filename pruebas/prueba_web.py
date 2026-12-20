@@ -75,7 +75,9 @@ with sync_playwright() as p:
             # Buscador: maneras corrientes de escribir una calle o un barrio
             for texto, esperado in (("Calle de Alcalá", "Calle de Alcalá"), ("Paseo de la Castellana", "Paseo de la Castellana"),
                                     ("Avda. de la Albufera", "Avenida de la Albufera"), ("dr esquerdo", "Doctor Esquerdo"),
-                                    ("El Pilar", "Pilar")):
+                                    ("El Pilar", "Pilar"), ("calle de alcalá, 100", "Calle de Alcalá"), ("Pº de la Castellana", "Paseo de la Castellana"),
+                                    ("principe vergara", "Príncipe de Vergara"), ("odonnell", "O'Donnell"), ("barrio del pilar", "Pilar"),
+                                    ("pza mayor", "Plaza Mayor"), ("lavapies", "Lavapiés"), ("pio xii", "Pío XII")):
                 q.fill("")
                 q.press_sequentially(texto, delay=10)
                 pg.wait_for_selector("#sugerencias li[role=option]")
@@ -119,7 +121,18 @@ with sync_playwright() as p:
             pg.wait_for_function("() => document.querySelector('.ficha h3').textContent === 'Orcasitas'")
             comprueba(pg.locator("#mapa-svg path.sel").count() == 1, f"{et} barrio no marcado en el mapa")
 
+            # Acercar el centro en el mapa
+            vb0 = pg.locator("#mapa-svg svg").get_attribute("viewBox")
+            pg.locator("#zoom-centro").click()
+            vb1 = pg.locator("#mapa-svg svg").get_attribute("viewBox")
+            comprueba(vb0 != vb1 and pg.locator("#zoom-centro").get_attribute("aria-pressed") == "true", f"{et} el mapa no se acerca al centro")
+            if OUT:
+                pg.locator(".mapa-fig").screenshot(path=f"{OUT}/{motor}_{ancho}_mapa_centro.png")
+            pg.locator("#zoom-centro").click()
+            comprueba(pg.locator("#mapa-svg svg").get_attribute("viewBox") == vb0, f"{et} el mapa no vuelve a toda la ciudad")
+
             # Ranking
+            comprueba(pg.locator("#sel-orden").input_value() == "nombre", f"{et} el ranking no sale por nombre")
             comprueba(pg.locator("#tabla-ranking tbody tr.actual").count() == 1, f"{et} el ranking no marca el barrio")
             pg.locator("#ver-todos").click()
             n_filas = pg.locator("#tabla-ranking tbody tr").count()
@@ -149,6 +162,7 @@ with sync_playwright() as p:
                 pg2.wait_for_selector("#mapa-svg path.lim-l")
                 pg2.locator(".mapa-fig").scroll_into_view_if_needed()
                 pg2.locator(".mapa-fig").screenshot(path=f"{OUT}/{motor}_{ancho}_mapa.png")
+                pg2.locator("#mapa-svg").screenshot(path=f"{OUT}/{motor}_{ancho}_mapa_solo.png")
             pg2.close()
 
             cookies = ctx.cookies()

@@ -1,85 +1,318 @@
 {
-  "nota": "Reparto de distritos por lote en los contratos municipales vigentes durante 2026. Identificadores de distrito oficiales (1 Centro … 21 Barajas). Recopilado el 20-dic-2026 de las fuentes indicadas.",
+  "nota": "Reparto de distritos por lote de los contratos municipales de servicios, con su vigencia y la fuente oficial donde se ha leído. No se recogen las adjudicatarias: el análisis compara lotes, no empresas.",
   "contratos": {
     "limpieza": {
       "nombre": "Limpieza de los espacios públicos (6 lotes)",
       "vigencia": "1-nov-2021 a 31-oct-2027 (seis anualidades; fin inferido de inicio más seis años)",
       "fuente": "Nota del Ayuntamiento de 2-nov-2021: https://diario.madrid.es/blog/notas-de-prensa/los-nuevos-servicios-de-limpieza-y-zonas-verdes-incluyen-2-500-operarios-mas-en-calle-mayores-frecuencias-y-mejor-tecnologia/",
-      "grupos": ["Limpieza"],
+      "grupos": [
+        "Limpieza"
+      ],
       "lotes": {
-        "1": {"empresa": "Cespa", "distritos": [1, 7, 6]},
-        "2": {"empresa": "UTE Valoriza-OHL Servicios Ingesan", "distritos": [2, 3, 4, 5]},
-        "3": {"empresa": "Urbaser", "distritos": [8, 9, 10]},
-        "4": {"empresa": "Alfonso Benítez-Acciona", "distritos": [16, 21, 15, 20]},
-        "5": {"empresa": "Urbaser", "distritos": [13, 14, 18, 19]},
-        "6": {"empresa": "FCC", "distritos": [12, 17, 11]}
+        "1": {
+          "distritos": [
+            1,
+            7,
+            6
+          ]
+        },
+        "2": {
+          "distritos": [
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "3": {
+          "distritos": [
+            8,
+            9,
+            10
+          ]
+        },
+        "4": {
+          "distritos": [
+            16,
+            21,
+            15,
+            20
+          ]
+        },
+        "5": {
+          "distritos": [
+            13,
+            14,
+            18,
+            19
+          ]
+        },
+        "6": {
+          "distritos": [
+            12,
+            17,
+            11
+          ]
+        }
       }
     },
     "zonas_verdes": {
       "nombre": "Conservación de zonas verdes y arbolado viario (6 lotes hasta el 31-oct-2026)",
-      "vigencia": "1-nov-2021 a 31-oct-2025, prorrogado hasta el 31-oct-2026. Desde el 1-nov-2026 estaba previsto un contrato nuevo de 5 lotes cuyo arranque y adjudicatarias no se han podido confirmar: el análisis usa solo avisos recibidos hasta el 31-oct-2026.",
-      "fuente": "Acuerdos de la Junta de Gobierno de 11-sep-2025: https://transparencia.madrid.es/UnidadesDescentralizadas/JuntaDeGobierno/1.%20Acuerdos%20Transparencia/2025/1.%20Ficheros/2025.09.11%20Acuedos%20Web.pdf",
-      "grupos": ["Zonas verdes y arbolado"],
+      "vigencia": "1-nov-2021 a 31-oct-2025, prorrogado hasta el 31-oct-2026. El contrato siguiente (licitado en mayo de 2026, inicio previsto el 1-nov-2026) tiene 5 lotes: une los lotes 1 y 2. No se ha podido confirmar su arranque: el análisis usa solo avisos recibidos hasta el 31-oct-2026.",
+      "fuente": "Anuncio de adjudicación en el Diario Oficial de la Unión Europea (562677-2021): https://ted.europa.eu/es/notice/-/detail/562677-2021",
+      "grupos": [
+        "Zonas verdes y arbolado"
+      ],
       "hasta": "2026-10-31",
       "lotes": {
-        "1": {"empresa": "UTE Cespa-Gyocivil", "distritos": [1, 7, 6]},
-        "2": {"empresa": "Valoriza Servicios Medioambientales", "distritos": [2, 3, 4, 5]},
-        "3": {"empresa": "Valoriza Servicios Medioambientales", "distritos": [8, 9, 10]},
-        "4": {"empresa": "UTE Constructora San José-El Ejidillo", "distritos": [15, 16, 20, 21]},
-        "5": {"empresa": "Alfonso Benítez", "distritos": [13, 14, 18, 19]},
-        "6": {"empresa": "FCC Medio Ambiente", "distritos": [12, 17, 11]}
+        "1": {
+          "distritos": [
+            1,
+            7,
+            6
+          ]
+        },
+        "2": {
+          "distritos": [
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "3": {
+          "distritos": [
+            8,
+            9,
+            10
+          ]
+        },
+        "4": {
+          "distritos": [
+            15,
+            16,
+            20,
+            21
+          ]
+        },
+        "5": {
+          "distritos": [
+            13,
+            14,
+            18,
+            19
+          ]
+        },
+        "6": {
+          "distritos": [
+            12,
+            17,
+            11
+          ]
+        }
       }
     },
     "recogida": {
       "nombre": "Recogida y transporte de residuos (3 lotes)",
       "vigencia": "1-nov-2022 a 31-oct-2028",
       "fuente": "Informe 13/2025 de la Oficina Nacional de Evaluación: https://www.hacienda.gob.es/RSC/ONE/informes-one/informe-ONE-13-2025.pdf",
-      "grupos": ["Cubos y contenedores", "Retirada de muebles y enseres"],
+      "grupos": [
+        "Cubos y contenedores",
+        "Retirada de muebles y enseres"
+      ],
       "lotes": {
-        "1 Oeste": {"empresa": "FCC Medio Ambiente", "distritos": [1, 6, 7, 8, 9, 10]},
-        "2 Este": {"empresa": "UTE Valoriza-Acciona", "distritos": [4, 3, 5, 14, 15, 16, 19, 20, 21]},
-        "3 Sur": {"empresa": "UTE PreZero-Urbaser", "distritos": [2, 11, 12, 13, 17, 18]}
+        "1 Oeste": {
+          "distritos": [
+            1,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        "2 Este": {
+          "distritos": [
+            4,
+            3,
+            5,
+            14,
+            15,
+            16,
+            19,
+            20,
+            21
+          ]
+        },
+        "3 Sur": {
+          "distritos": [
+            2,
+            11,
+            12,
+            13,
+            17,
+            18
+          ]
+        }
       }
     },
     "pavimentos": {
       "nombre": "Conservación de pavimentos de las vías públicas (6 lotes)",
-      "vigencia": "15-ene-2022 a 14-ene-2027 (36 meses más prórroga)",
+      "vigencia": "15-ene-2022 a 14-ene-2027 (36 meses más prórroga). El contrato siguiente, desde el 15-ene-2027, mantiene el mismo reparto de distritos.",
       "fuente": "Anuncio de formalización en la Plataforma de Contratación del Sector Público: https://contrataciondelestado.es/wps/wcm/connect/PLACE_es/Site/area/docAccCmpnt?srv=cmpnt&cmpntname=GetDocumentsById&DocumentIdParam=691fbc31-7649-4a25-baa0-326addbff614",
-      "grupos": ["Calzadas y aceras"],
+      "grupos": [
+        "Calzadas y aceras"
+      ],
       "lotes": {
-        "1": {"empresa": "UTE Pacsa-Asfaltos y Pavimentos", "distritos": [1, 2, 7, 6]},
-        "2": {"empresa": "UTE Ortiz-Asfaltos Vicálvaro", "distritos": [3, 4, 5]},
-        "3": {"empresa": "Aceinsa Movilidad", "distritos": [8, 9]},
-        "4": {"empresa": "Lantania", "distritos": [10, 11, 12, 17]},
-        "5": {"empresa": "API Movilidad", "distritos": [13, 14, 18, 19]},
-        "6": {"empresa": "Dragados", "distritos": [15, 16, 20, 21]}
+        "1": {
+          "distritos": [
+            1,
+            2,
+            7,
+            6
+          ]
+        },
+        "2": {
+          "distritos": [
+            3,
+            4,
+            5
+          ]
+        },
+        "3": {
+          "distritos": [
+            8,
+            9
+          ]
+        },
+        "4": {
+          "distritos": [
+            10,
+            11,
+            12,
+            17
+          ]
+        },
+        "5": {
+          "distritos": [
+            13,
+            14,
+            18,
+            19
+          ]
+        },
+        "6": {
+          "distritos": [
+            15,
+            16,
+            20,
+            21
+          ]
+        }
       }
     },
     "alumbrado": {
       "nombre": "Conservación del alumbrado público (3 lotes)",
       "vigencia": "Hacia oct-2022 a sep-2025, prorrogado 24 meses. Fuencarral-El Pardo y Moncloa-Aravaca están partidos por la M-30 entre los lotes 1 y 2: se dejan fuera de la comparación.",
       "fuente": "Anuncio de adjudicación en la Plataforma de Contratación del Sector Público: https://contrataciondelestado.es/wps/wcm/connect/PLACE_es/Site/area/docAccCmpnt?srv=cmpnt&cmpntname=GetDocumentsById&DocumentIdParam=ff7038fe-4cd4-4d9c-acf8-5d6374770025",
-      "grupos": ["Alumbrado público"],
+      "grupos": [
+        "Alumbrado público"
+      ],
       "lotes": {
-        "1 Centro": {"empresa": "UTE FCC Industrial-Ferrovial Construcción-Serveo", "distritos": [1, 2, 3, 4, 5, 6, 7]},
-        "2 Oeste": {"empresa": "UTE Etralux-Urbalux", "distritos": [10, 11, 12, 17]},
-        "3 Este": {"empresa": "Aceinsa Movilidad-Citelum", "distritos": [13, 14, 15, 16, 18, 19, 20, 21]}
+        "1 Centro": {
+          "distritos": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "2 Oeste": {
+          "distritos": [
+            10,
+            11,
+            12,
+            17
+          ]
+        },
+        "3 Este": {
+          "distritos": [
+            13,
+            14,
+            15,
+            16,
+            18,
+            19,
+            20,
+            21
+          ]
+        }
       }
     },
     "mobiliario": {
       "nombre": "Mobiliario urbano (6 lotes)",
-      "vigencia": "28-nov-2024 a 27-nov-2026 (un año más prórroga). El análisis usa avisos recibidos hasta el 31-oct-2026.",
+      "vigencia": "28-nov-2024 a 27-nov-2026 (un año más prórroga). El contrato anterior, de 2021, tenía el mismo reparto de distritos; el siguiente, previsto para el 27-nov-2026, pasa a 3 lotes. El análisis usa avisos recibidos hasta el 31-oct-2026.",
       "fuente": "Acuerdos de la Junta de Gobierno de 16-oct-2025: https://transparencia.madrid.es/UnidadesDescentralizadas/JuntaDeGobierno/1.%20Acuerdos%20Transparencia/2025/1.%20Ficheros/Acuerdos%20Web%202025.10.16.pdf",
-      "grupos": ["Mobiliario y elementos urbanos"],
+      "grupos": [
+        "Mobiliario y elementos urbanos"
+      ],
       "hasta": "2026-10-31",
       "lotes": {
-        "1": {"empresa": "Alfonso Benítez", "distritos": [1, 6, 7]},
-        "2": {"empresa": "Valoriza Servicios Medioambientales", "distritos": [2, 3, 4, 5]},
-        "3": {"empresa": "Eulen", "distritos": [8, 9, 10]},
-        "4": {"empresa": "Eulen", "distritos": [15, 20, 16, 21]},
-        "5": {"empresa": "Alfonso Benítez", "distritos": [14, 19, 18, 13]},
-        "6": {"empresa": "FCC Medio Ambiente", "distritos": [11, 12, 17]}
-      }
+        "1": {
+          "distritos": [
+            1,
+            6,
+            7
+          ]
+        },
+        "2": {
+          "distritos": [
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "3": {
+          "distritos": [
+            8,
+            9,
+            10
+          ]
+        },
+        "4": {
+          "distritos": [
+            15,
+            20,
+            16,
+            21
+          ]
+        },
+        "5": {
+          "distritos": [
+            14,
+            19,
+            18,
+            13
+          ]
+        },
+        "6": {
+          "distritos": [
+            11,
+            12,
+            17
+          ]
+        }
+      },
+      "fuente_contrato_anterior": "Anuncio de licitación en el Diario Oficial de la Unión Europea (251223-2021): https://ted.europa.eu/es/notice/-/detail/251223-2021"
     }
+  },
+  "comprobacion": {
+    "fecha": "2026-12-20",
+    "resultado": "El reparto de distritos por lote de los seis contratos se ha leído en la fuente oficial citada en cada uno y coincide. El de recogida coincide además con la columna Lote del inventario de contenedores del portal de datos abiertos (resultados/contenedores_lotes.json).",
+    "pendiente": "Arranque real de los contratos nuevos de zonas verdes y mobiliario; fecha de inicio y prórroga del de alumbrado; fecha de fin del de limpieza."
   }
 }

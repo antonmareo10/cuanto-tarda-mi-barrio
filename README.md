@@ -24,15 +24,16 @@ y abrir http://127.0.0.1:8765/
 | Población por distrito y barrio a 1 de enero (300557-0-poblacion-distrito-barrio) | Avisos por habitante |
 | Panel de indicadores de distritos y barrios (300087-0-indicadores-distritos) | Renta por barrio |
 | Callejero oficial del Ayuntamiento de Madrid (213605-0-callejero-oficial-madrid), viales vigentes | Nombre oficial de las vías del buscador |
+| Contenedores de papel-cartón, vidrio, envases, orgánica y restos (300276-0-contenedor-papel-carton-todos), inventario de octubre de 2026 | Su columna «Lote» confirma el reparto de distritos del contrato de recogida |
 
-Los lotes de los contratos (qué distritos agrupa cada lote) están en `analisis/lotes_contratos.json`, con su fuente.
+Los lotes de los contratos (qué distritos agrupa cada lote) están en `analisis/lotes_contratos.json`, con la fuente oficial donde se ha leído cada reparto. No se recogen las adjudicatarias: se comparan lotes, no empresas.
 
 ## Rehacer el análisis
 
-Los ficheros crudos (más de 1 GB) no están en el repositorio. Se descargan del portal y se guardan en la carpeta que indique la variable `CTMB_CRUDOS` con estos nombres: `rAAAA.csv` (recibidos) y `tAAAA.csv` (tramitados) para 2023-2026, `barrios_topo.json`, `barrios.csv`, `poblacion.csv`, `panel_acumulado.csv` y `viales.csv` (viales vigentes del callejero). El portal limita las descargas seguidas: de una en una y con pausas.
+Los ficheros crudos (más de 1 GB) no están en el repositorio. Se descargan del portal y se guardan en la carpeta que indique la variable `CTMB_CRUDOS` con estos nombres: `rAAAA.csv` (recibidos) y `tAAAA.csv` (tramitados) para 2023-2026, `barrios_topo.json`, `barrios.csv`, `poblacion.csv`, `panel_acumulado.csv`, `viales.csv` (viales vigentes del callejero) y `contenedores.csv` (inventario de contenedores). El portal limita las descargas seguidas: de una en una y con pausas.
 
 ```
-pip install pandas numpy scipy pyarrow shapely pyproj matplotlib playwright
+pip install -r requirements.txt
 cd analisis
 python 00_referencia.py           # barrios, población, renta y mapa
 python 01_prepara_2026.py         # enlaza recibidos y tramitados
@@ -42,6 +43,7 @@ python 04_evolucion.py            # 2023-2026
 python 05_exporta_web.py          # JSON de la web
 python 06_estudio.py              # informe
 python 07_pdf.py                  # PDF del informe
+python 08_contenedores.py         # lotes de recogida según el inventario de contenedores
 ```
 
 ## Pruebas

@@ -14,7 +14,7 @@
 
 <header class="cabecera">
   <div class="ancho">
-    <p class="marca"><span class="marca-punto" aria-hidden="true"></span> Datos abiertos del Ayuntamiento de Madrid · 2026</p>
+    <p class="marca"><span class="marca-punto" aria-hidden="true"></span> Hecho con datos abiertos del Ayuntamiento de Madrid · proyecto independiente · 2026</p>
     <h1>¿Cuánto tarda mi barrio?</h1>
     <p class="entradilla">Una farola fundida, un contenedor roto, una baldosa suelta. Pon tu calle o tu barrio y mira cuánto se tarda en resolver cada tipo de aviso, comparado con el resto de Madrid.</p>
 
@@ -37,8 +37,8 @@
 
     <dl class="cifras" id="cifras-ciudad" aria-label="Madrid en 2026">
       <div><dt>Avisos recibidos en 2026</dt><dd id="c-n">…</dd></div>
-      <div><dt>Resueltos en una semana</dt><dd id="c-p7">…</dd></div>
-      <div><dt>Resueltos en 30 días</dt><dd id="c-p30">…</dd></div>
+      <div><dt>Con resolución registrada en 7 días</dt><dd id="c-p7">…</dd></div>
+      <div><dt>Con resolución registrada en 30 días</dt><dd id="c-p30">…</dd></div>
       <div><dt>La mitad se resuelve en</dt><dd id="c-med">…</dd></div>
     </dl>
     <p class="cifras-nota" id="c-nota"></p>
@@ -49,7 +49,7 @@
   <div class="ancho">
     <a href="#barrio">Tu barrio</a>
     <a href="#mapa">Mapa</a>
-    <a href="#ranking">Ranking</a>
+    <a href="#ranking">Barrios</a>
     <a href="#porque">¿De qué depende?</a>
     <a href="#metodo">Método</a>
   </div>
@@ -61,7 +61,7 @@
   <div class="ancho">
     <h2 id="h-sirve" class="oculto">Para qué sirve</h2>
     <div class="sirve-rejilla">
-      <p><strong>Si eres vecino:</strong> antes de dar un aviso, mira cuánto suele tardar ese tipo en tu barrio; y si el tuyo lleva más de lo normal, tendrás un dato con el que reclamar. Los avisos se dan en <a href="https://avisos.madrid.es/">avisos.madrid.es</a>, en la aplicación Avisos Madrid o en el 010.</p>
+      <p><strong>Si eres vecino:</strong> antes de dar un aviso, mira cuánto suele tardar ese tipo en tu barrio; y si el tuyo lleva más de lo normal, tendrás un dato con el que preguntar por él. Los avisos se dan en <a href="https://avisos.madrid.es/">avisos.madrid.es</a>, en la aplicación Avisos Madrid o en el 010.</p>
       <p><strong>Si trabajas en una junta de distrito o en una asociación vecinal:</strong> compara tu barrio con los de al lado, tipo de aviso por tipo de aviso, descontando que no en todos los barrios se avisa de lo mismo.</p>
       <p><strong>Si publicas los datos:</strong> con un identificador de aviso común a los ficheros de recibidos y tramitados, y el motivo del cierre (arreglado o cancelado), todo esto se podría calcular sin estimaciones. Está explicado en «Cómo está hecho».</p>
     </div>
@@ -87,7 +87,7 @@
 <section id="mapa" class="seccion alt" aria-labelledby="h-mapa">
   <div class="ancho">
     <h2 id="h-mapa">El mapa de los 131 barrios</h2>
-    <p class="nota-sec">El color compara cada barrio con lo normal en Madrid para el tipo de avisos que recibe. Azul: se resuelve más de lo normal. Naranja: menos. <button type="button" id="ver-hallazgo" class="boton-sec enlinea">Ver el caso más claro: zonas verdes y los lotes de su contrato</button></p>
+    <p class="nota-sec">El color compara cada barrio con lo normal en Madrid para el tipo de avisos que recibe. Azul: se resuelve más de lo normal. Naranja: menos. <button type="button" id="ver-hallazgo" class="boton-sec enlinea">Ver el caso más claro: zonas verdes a 30 días, con los lotes de su contrato</button></p>
     <div class="controles">
       <div class="campo">
         <label for="sel-grupo">Tipo de aviso</label>
@@ -104,6 +104,7 @@
     </div>
     <div class="mapa-rejilla">
       <figure class="mapa-fig">
+        <button type="button" id="zoom-centro" class="boton-sec zoom" aria-pressed="false">Acercar el centro</button>
         <div id="mapa-svg"></div>
         <figcaption>
           <div id="leyenda" class="leyenda"></div>
@@ -111,7 +112,7 @@
         </figcaption>
       </figure>
       <aside class="mapa-lado" aria-live="polite">
-        <div id="mapa-info"><p class="vacio">Pasa el cursor o toca un barrio para ver sus cifras. El ranking de abajo recoge los mismos datos en una tabla.</p></div>
+        <div id="mapa-info"><p class="vacio">Pasa el cursor o toca un barrio para ver sus cifras. La tabla de abajo recoge los mismos datos.</p></div>
         <div id="mapa-lotes"></div>
       </aside>
     </div>
@@ -120,7 +121,7 @@
 
 <section id="ranking" class="seccion" aria-labelledby="h-ranking">
   <div class="ancho">
-    <h2 id="h-ranking">Ranking de barrios</h2>
+    <h2 id="h-ranking">Tabla de barrios</h2>
     <p class="nota-sec" id="ranking-nota"></p>
     <div class="controles">
       <div class="campo">
@@ -130,10 +131,10 @@
       <div class="campo">
         <label for="sel-orden">Ordenar por</label>
         <select id="sel-orden">
+          <option value="nombre">Nombre del barrio</option>
           <option value="dif">Diferencia con lo normal</option>
           <option value="pct">Porcentaje resuelto</option>
           <option value="n">Número de avisos</option>
-          <option value="nombre">Nombre</option>
         </select>
       </div>
     </div>
@@ -210,6 +211,7 @@
           <li><a href="https://datos.madrid.es/dataset/300557-0-poblacion-distrito-barrio">Población por distrito y barrio</a></li>
           <li><a href="https://datos.madrid.es/dataset/300087-0-indicadores-distritos">Panel de indicadores de distritos y barrios</a> (renta)</li>
           <li><a href="https://datos.madrid.es/dataset/213605-0-callejero-oficial-madrid">Callejero oficial del Ayuntamiento de Madrid</a> (nombres de las vías)</li>
+          <li><a href="https://datos.madrid.es/dataset/300276-0-contenedor-papel-carton-todos">Contenedores de papel-cartón, vidrio, envases, orgánica y restos</a> (su columna «Lote» confirma el reparto de distritos de la recogida)</li>
           <li id="m-corte"></li>
         </ul>
         <p class="licencia">Origen de los datos: Ayuntamiento de Madrid, Portal de Datos Abiertos (datos.madrid.es), licencia CC BY 4.0. Los lotes de los contratos salen de notas y acuerdos municipales, de la Plataforma de Contratación del Sector Público y de la Oficina Nacional de Evaluación, enlazados en cada tabla. Esta web no es un servicio oficial del Ayuntamiento.</p>

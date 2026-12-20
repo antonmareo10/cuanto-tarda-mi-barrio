@@ -1,0 +1,6 @@
+servicio,barrios_con_50_avisos,pares_distritos_mismo_lote,pares_distritos_distinto_lote,dif_mismo_lote_pp,dif_distinto_lote_pp,p_permutacion
+limpieza,131,19,26,6.5,10.0,0.0474
+zonas_verdes,130,19,26,7.8,21.5,0.0001
+mobiliario,99,14,23,9.0,25.3,0.0
+pavimentos,130,19,26,4.8,8.9,0.0034
+recogida,131,30,15,4.7,9.0,0.0047

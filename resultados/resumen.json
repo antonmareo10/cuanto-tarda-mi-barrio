@@ -19,7 +19,7 @@
     "dif7_min": -15.3,
     "dif7_max": 7.9,
     "dif7_desv_tipica_ponderada": 5.81,
-    "con_diferencia_clara_7": 102,
+    "con_intervalo_que_excluye_el_cero_7": 102,
     "correlacion_bruto_ajustado_7": 0.778,
     "correlacion_ajustado_modelo_7": 0.999,
     "correlacion_ajustado_modelo_30": 0.999,

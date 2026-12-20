@@ -148,7 +148,7 @@ td .peq, th .peq { display: block; font-weight: 400; font-size: 0.8rem; color: v
 #mapa-svg svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
 #mapa-svg path.b { stroke: #fff; stroke-width: 0.7; cursor: pointer; vector-effect: non-scaling-stroke; }
 #mapa-svg path.b:hover { stroke: var(--tinta); stroke-width: 1.6; }
-#mapa-svg path.sel { stroke: var(--tinta); stroke-width: 2.6; }
+#mapa-svg path.sel { stroke: #e0a100; stroke-width: 3.4; paint-order: fill; }
 #mapa-svg path.lim-d { fill: none; stroke: rgba(20, 33, 61, 0.35); stroke-width: 0.9; pointer-events: none; vector-effect: non-scaling-stroke; }
 #mapa-svg path.lim-l { fill: none; stroke: var(--tinta); stroke-width: 2.4; stroke-linecap: round; pointer-events: none; vector-effect: non-scaling-stroke; }
 .leyenda { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--tinta-2); flex-wrap: wrap; margin-top: 0.4rem; }
@@ -245,3 +245,18 @@ tr.corte td { text-align: center; border-bottom: 1px solid var(--linea); padding
 .sirve-rejilla p { margin: 0; font-size: 0.95rem; }
 .boton-sec.enlinea { display: block; margin-top: 0.7rem; }
 @media (max-width: 760px) { .sirve-rejilla { grid-template-columns: 1fr; gap: 0.9rem; } }
+
+.boton-sec.zoom { margin: 0 0 0.6rem; padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+
+/* nombres de distrito en el mapa (el tamaño lo fija app.js según el encuadre) */
+#mapa-svg .rotulos { font: 600 11px/1 system-ui, sans-serif; stroke-width: 3px; }
+#mapa-svg .rotulos text { fill: #14213d; stroke: rgba(255, 255, 255, 0.88); paint-order: stroke; pointer-events: none; }
+#mapa-svg .rotulos text.dentro { display: none; }
+#mapa-svg svg.cerca .rotulos text.dentro { display: inline; }
+#mapa-svg svg.cerca .rotulos text.fuera { display: none; }
+@media (max-width: 760px) { .sello { white-space: normal; border-radius: 12px; } }
+@media (max-width: 760px) {
+  #lotes-tabla .difbar svg { display: none; }
+  #lotes-tabla th:nth-child(2), #lotes-tabla td:nth-child(2) { width: 33%; }
+  #lotes-tabla th:nth-child(3), #lotes-tabla td:nth-child(3) { width: 27%; text-align: right; }
+}

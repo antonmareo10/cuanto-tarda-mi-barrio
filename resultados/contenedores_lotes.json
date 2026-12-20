@@ -1,0 +1,76 @@
+{
+  "fichero": "20261016-inventariocontenedores.csv",
+  "contenedores": 44245,
+  "sin_barrio": 0,
+  "barrios_con_contenedores": 131,
+  "subcategorias_de_aviso_contadas": [
+    "Contenedor de vidrio con publicidad",
+    "Cubo o contenedor abandonado",
+    "Cubo o contenedor en mal estado",
+    "Nuevo cubo o contenedor",
+    "Ubicación de cubo o contenedor",
+    "Vaciado de cubo o contenedor"
+  ],
+  "avisos_contados": 128894,
+  "ciudad_avisos_por_100_contenedores": 291.3,
+  "correlacion_spearman_avisos_y_contenedores_por_barrio": -0.004,
+  "lotes_recogida_segun_inventario": {
+    "1": [
+      1,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "2": [
+      3,
+      4,
+      5,
+      14,
+      15,
+      16,
+      19,
+      20,
+      21
+    ],
+    "3": [
+      2,
+      11,
+      12,
+      13,
+      17,
+      18
+    ]
+  },
+  "lotes_recogida_en_el_analisis": {
+    "1": [
+      1,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "2": [
+      3,
+      4,
+      5,
+      14,
+      15,
+      16,
+      19,
+      20,
+      21
+    ],
+    "3": [
+      2,
+      11,
+      12,
+      13,
+      17,
+      18
+    ]
+  },
+  "coinciden": true
+}

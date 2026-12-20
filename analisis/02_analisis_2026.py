@@ -215,7 +215,7 @@ def main() -> None:
                       "rango_distritos_pp": round(float(x.max() - x.min()), 1)}
             aj2 = ajustado(a.assign(lote=a.dist.map(d2l)), "lote", p)
             for l, r in aj2.iterrows():
-                filas.append({"contrato": cid, "plazo": p, "lote": l, "empresa": c["lotes"][l]["empresa"],
+                filas.append({"contrato": cid, "plazo": p, "lote": l,
                               "distritos": len(c["lotes"][l]["distritos"]), "n": int(r[f"n{p}"]),
                               "pct": r[f"p{p}"], "esperado": r[f"esp{p}"], "dif": r[f"dif{p}"],
                               "dif_inf": r[f"dif{p}_inf"], "dif_sup": r[f"dif{p}_sup"]})
@@ -236,7 +236,7 @@ def main() -> None:
             "p7_min": round(float(barrios.p7.min()), 1), "p7_max": round(float(barrios.p7.max()), 1),
             "dif7_min": round(float(barrios.dif7.min()), 1), "dif7_max": round(float(barrios.dif7.max()), 1),
             "dif7_desv_tipica_ponderada": round(float(np.sqrt(np.average(barrios.dif7 ** 2, weights=barrios.n7))), 2),
-            "con_diferencia_clara_7": int(((barrios.dif7_inf > 0) | (barrios.dif7_sup < 0)).sum()),
+            "con_intervalo_que_excluye_el_cero_7": int(((barrios.dif7_inf > 0) | (barrios.dif7_sup < 0)).sum()),
             "correlacion_bruto_ajustado_7": round(float(np.corrcoef(barrios.p7, barrios.dif7)[0, 1]), 3),
             "correlacion_ajustado_modelo_7": round(float(np.corrcoef(barrios.dif7, barrios.modelo7)[0, 1]), 3),
             "correlacion_ajustado_modelo_30": round(float(np.corrcoef(barrios.dif30, barrios.modelo30)[0, 1]), 3),

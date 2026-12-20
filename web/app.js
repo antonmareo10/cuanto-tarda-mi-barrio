@@ -34,6 +34,41 @@
     while (p.length > 1 && /^(\d+[a-z]?|bis|s\/n)$/.test(p[p.length - 1])) p.pop();
     return p.join(" ");
   }
+  /* letras que hay que cambiar, añadir, quitar o cambiar de sitio para pasar de a a b; max + 1 si son más de max */
+  function distancia(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var antes = null, prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) {
+        var v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (antes && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, antes[j - 2] + 1);
+        cur[j] = v;
+      }
+      antes = prev; prev = cur;
+    }
+    return Math.min(prev[b.length], max + 1);
+  }
+  /* erratas que se perdonan en una palabra escrita: ninguna si es corta, una desde 4 letras, dos desde 7 */
+  function tolera(k) { return k.length >= 7 ? 2 : k.length >= 4 ? 1 : 0; }
+  /* lo poco que se parece la palabra escrita k al principio de alguna de las palabras (0 = empieza igual);
+     la b y la v cuentan como la misma letra («gran bia», «balverde») */
+  function parecido(k, palabras) {
+    var max = tolera(k), mejor = max + 1;
+    k = k.replace(/b/g, "v");
+    for (var x = 0; x < palabras.length && mejor > 0; x++) {
+      var w = palabras[x].replace(/b/g, "v");
+      if (w.indexOf(k) === 0) { mejor = 0; break; }
+      if (!max) continue;
+      for (var L = k.length - 1; L <= k.length + 1; L++) {
+        if (L < 1 || L > w.length) continue;
+        var d = distancia(k, w.slice(0, L), max);
+        if (d < mejor) mejor = d;
+      }
+    }
+    return mejor;
+  }
   function num(n, d) {
     if (n === null || n === undefined || isNaN(n)) return "–";
     return Number(n).toLocaleString("es-ES", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0, useGrouping: "always" });
@@ -257,6 +292,8 @@
         res = quiereVia ? vias.concat(res) : res.concat(vias);
       }
       activos = res.slice(0, 9);
+      /* si no sale nada, se prueban los nombres que se parecen a lo escrito (erratas: «alcla», «lavapis», «chamberi») */
+      if (!activos.length && D.calles && toks.some(function (k) { return tolera(k) > 0; })) activos = buscaParecido(toks);
       if (!activos.length) {
         ul.innerHTML = '<li class="nada" role="option" aria-selected="false" aria-disabled="true" id="sug-0">' + (D.calles ? "No encuentro esa calle. Escribe solo el nombre, sin número (por ejemplo, Alcalá), o tu barrio." : "Buscando calles…") + "</li>";
       } else {
@@ -265,6 +302,33 @@
         }).join("");
       }
       ul.hidden = false; q.setAttribute("aria-expanded", "true"); idx = -1;
+    }
+    /* nombres que se parecen a lo escrito, con una o dos erratas por palabra; primero los más parecidos */
+    function buscaParecido(toks) {
+      function puntua(palabras) {
+        var total = 0;
+        for (var i = 0; i < toks.length; i++) {
+          var d = parecido(toks[i], palabras);
+          if (d > tolera(toks[i])) return -1;
+          total += d;
+        }
+        return total;
+      }
+      var out = [];
+      POPULARES.forEach(function (z) {
+        var bb = D.barrios.filter(function (b) { return b.nombre === z[2]; })[0], s = puntua([z[0]]);
+        if (bb && s >= 0) out.push({ tipo: "b", cod: bb.c, nombre: z[1], sub: "Está en el barrio de " + z[2], o: s, n: 1e9 });
+      });
+      D.barrios.forEach(function (b) { var s = puntua(b.k.split(" ")); if (s >= 0) out.push({ tipo: "b", cod: b.c, nombre: b.nombre, sub: "Barrio · " + distPorCod[b.d].nombre, o: s, n: 1e9 }); });
+      D.distritos.forEach(function (d) { var s = puntua(d.k.split(" ")); if (s >= 0) out.push({ tipo: "d", cod: d.c, nombre: d.nombre, sub: "Distrito", o: s, n: 1e9 }); });
+      D.calles.forEach(function (c) {
+        var s = puntua(c.w);
+        if (s < 0) return;
+        var b = porCod[c.barrios[0][0]];
+        out.push({ tipo: "c", calle: c, nombre: c.nombre, sub: "Vía · " + (c.barrios.length > 1 ? c.barrios.length + " barrios" : (b ? b.nombre : "")), o: s, n: c.n });
+      });
+      out.sort(function (a, b) { return a.o - b.o || b.n - a.n; });
+      return out.slice(0, 8);
     }
     function toma(i) {
       var r = activos[i];

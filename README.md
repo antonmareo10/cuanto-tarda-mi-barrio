@@ -6,6 +6,12 @@ Pon tu calle o tu barrio y mira cuánto se tarda en resolver cada tipo de aviso 
 - **Estudio** (`estudio/informe.pdf`): «Las fronteras invisibles». El tiempo de respuesta no se ordena por la renta del barrio; en zonas verdes, mobiliario urbano y calzadas cambia al cruzar el límite de un lote de contrato.
 - **Análisis** (`analisis/`) y **resultados** (`resultados/`): cada cifra de la web y del estudio sale de un fichero de `resultados/`.
 
+## Vídeo
+
+[![Vídeo de demostración (2 min 25 s, sin sonido)](video/video_demo_poster.png)](video/video_demo.mp4)
+
+`video/video_demo.mp4`: 2 minutos y 25 segundos, 1920 × 1080, sin locución, con rótulos en pantalla. Enseña el buscador y la ficha de un barrio, el mapa de zonas verdes con los límites de los lotes, la tabla de barrios con su margen de error y el método. Se rehace con `python video/hacer_video.py` (necesita Playwright, Pillow, NumPy y ffmpeg).
+
 ## Verla en local
 
 ```
